@@ -1,0 +1,240 @@
+\documentclass[11pt,fleqn]{article}
+% \documentclass[smallextended]{svjour3}
+
+\textheight=23.3cm
+\textwidth=16.5cm
+\topmargin=-15mm
+\oddsidemargin=0cm
+
+\usepackage{enumerate}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{ulem}
+\usepackage{graphicx}
+%This package is dated and it is giving me problems
+%\usepackage{subfig}
+\usepackage{wrapfig}
+\usepackage{pdflscape}
+\usepackage[sidewaysfigure]{rotating}
+\usepackage{natbib}
+%\usepackage{amsthm}
+%\usepackage{setspace}
+\usepackage{multirow}
+\usepackage{xcolor}
+\newcommand{\tb}{\hspace*{3mm}}
+\bibpunct{(}{)}{;}{a}{,}{,}
+\parskip=3mm
+\parindent=5mm
+\baselineskip=17pt
+
+\usepackage{amsthm}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\qedsymbol}{\textit{Q.E.D.}}
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={Conesa, Kitao & Krueger (2009) - Taxing Capital? Not a Bad Idea After All!},    % title
+  pdfauthor={Robert Kirkby},     % author
+  %hyperfootnotes=false,
+  %hyperindex=true,
+  %hyperfigures=true,
+  colorlinks=true,                % makes links a coloured word, rather than putting coloured boxes around them
+  linkcolor=black,                % makes internal links black
+  citecolor=black,                % makes citations black
+  urlcolor=blue,                 % color of external links
+  breaklinks=true                 % allow links to be brocken across multiple lines
+}
+
+
+\begin{document}
+
+
+%===============================
+\newcommand{\rob}[1]{{\noindent\color{blue}\bf #1}}
+\newcommand{\robc}[1]{{\noindent\color{blue}\bf R: #1}}
+%===============================
+
+\title{Conesa, Kitao \& Krueger (2009) - Taxing Capital? Not a Bad Idea After All!}
+\author{Robert Kirkby}
+\date{\today}
+\maketitle
+
+\section*{Summary}
+We replicated \cite*{ConesaKitaoKrueger2009} with the VFI Toolkit. The model is an OLG economy with 81 ages, two ability types, idiosyncratic productivity shocks and endogenous labor supply. Where the paper is silent we followed the authors' Fortran. The benchmark reproduces CKK2009's calibration targets ($K/Y$ 2.69, average hours one third). To find the optimal tax system we solved a general equilibrium at every point of a 1485-point grid over the capital tax and the two labor-tax parameters, with the tax deduction balancing the government budget inside each equilibrium. CKK2009 checked only 55 points. Table 3's welfare decomposition is computed with ValueFnFromPolicy, and the separable-utility version of the model (Table 5) is solved the same way on its own grid. Along the way we found a bug in CKK2009's released code: it picks the ``optimum'' by the average tax rate rather than by welfare.\footnote{This appears to have been changed since then and we don't believe it relates to the results of the original paper, we just mention in case anyone wants to use the original Fortran.}
+
+The paper's main conclusion replicates: the optimal capital income tax is large and positive. Our optimum is a 42\% capital tax with a flat 20\% labor income tax above a deduction, and its welfare gain is 1.71\% of consumption, against CKK2009's 36\% capital tax, progressive labor tax and 1.33\% gain. Hours worked are the most visible difference in Table 2: they rise slightly under our optimum but fall under CKK2009's. A check showed this comes from the different tax system, not from the model or from the coarser 66-point labor grid CKK2009 used. At CKK2009's own taxes our hours, labor supply, capital and output are within about 0.05 percentage points of their Table 2, and consumption is off by about 0.15 points. The separable-utility results are also close to the paper: a 26\% capital tax against their 21\%, and a welfare gain of 3.23\% against their 3.4\%, with the Table 5 aggregates near theirs. With government debt (Table 6) the replication reproduces CKK2009's pattern: the optimal capital tax rises with debt, the labor tax stays near 20 percent, and the deduction falls, although our optimum responds somewhat less to debt than theirs. Where our optimum differs from CKK2009's, it is because the wider grid finds tax systems with somewhat higher welfare than theirs.
+
+\section*{Replication}
+Brief description of replication of \cite*{ConesaKitaoKrueger2009}. I make very few notational changes. This is not intended as a full description of the model, so much as making it clear how the model is expressed in terms of the VFI Toolkit; for a full description of the model you should consult the original paper. Where the paper is silent, the replication follows the authors' own Fortran codes (\href{https://doi.org/10.3886/E113284V1}{replication package}); these places are listed in Appendix \ref{sec:fortran}.
+
+\paragraph{Results.} The optimal tax system is found by grid search over the three tax parameters: 9 values of $\tau_{\kappa 0}$ (0.18 to 0.34), 11 of $\tau_{\kappa 1}$ (2 to 20 in steps of 2, and $\infty$, a flat tax above the deduction) and 15 of $\tau_k$ (0.22 to 0.50), so 1485 tax systems. At each one the general equilibrium is solved, with the deduction balancing the government budget, and the optimum is the tax system with the highest welfare (Section~\ref{sec:model} gives the details). All 1485 grid points have a general equilibrium. The optimum on the grid is $\tau_k=0.42$, $\tau_{\kappa 0}=0.20$, $\tau_{\kappa 1}=\infty$ (a flat 20 percent tax on income above a deduction of 24 percent of GDP per capita, against CKK2009's 17 percent), with a CEV of 1.71 percent (CKK2009: $\tau_k=0.36$, $\tau_{\kappa 0}=0.23$, $\tau_{\kappa 1}\approx 7$, CEV 1.33 percent). The central result replicates: the optimal capital income tax is large and positive, and capital falls by about 8 percent (CKK2009: 6.6). Welfare falls steadily in $\tau_{\kappa 0}$ across the grid, and $\tau_{\kappa 1}=\infty$ is only about 0.01 percentage points better than $\tau_{\kappa 1}=20$, so the optimum pairs a lower and flatter labor income tax than CKK2009's with a higher capital income tax. The main difference is in hours: in the replication they rise by 0.8 percent where CKK2009 find a fall of 0.6 percent, which carries through to the leisure part of the welfare decomposition (Table 3). At CKK2009's own optimum the replication gives a CEV of 1.57 percent, and the best of their 55 points ($\tau_k=0.37$, $\tau_{\kappa 1}=8$) gives 1.59 percent, so the replication is close to CKK2009 at their tax system and the larger gain comes from the wider search.
+
+The largest deviations from the original results relate to labor supply/leisure, and they come from the different optimal tax system rather than from the model. Evaluated at CKK2009's optimal taxes, the replication gives changes in hours, labor supply, capital and output within 0.05 percentage points of CKK2009's Table 2 (e.g.\ hours $-0.52$ against $-0.56$), with consumption a little further off ($-1.47$ against $-1.63$), and this is unchanged when using CKK2009's 66-point labor grid instead of 200 points (Table \ref{tab:CKK2009_labourgrid}). Hours rise at the replication's optimum because its labor income tax is lower and flat.
+
+\paragraph{Separable utility.} All 1485 grid points of the separable model also have a general equilibrium. The optimum is $\tau_k=0.26$, $\tau_{\kappa 0}=0.32$, $\tau_{\kappa 1}=\infty$, with a deduction of 34 percent of GDP per capita, and a CEV of 3.23 percent (CKK2009: $\tau_k=0.21$, $\tau_{\kappa 0}=0.34$, $\tau_{\kappa 1}\approx 18$, CEV 3.4 percent). Table 5 replicates closely: hours fall by 2.3 percent (CKK2009: 2.7), capital by 8.6 (7.4), output by 4.3 (4.1) and consumption by 3.6 (3.8). As in the main model, the optimum is a flat tax above a deduction with a somewhat higher capital income tax than CKK2009's, and welfare near the optimum is very flat (neighbouring grid points differ by 0.01--0.03 percentage points).
+
+\paragraph{CKK2009's Table 4 is not replicated.} Table 4 of \cite*{ConesaKitaoKrueger2009} reports the optimal tax system in seven simplified versions of the model (M1--M7), each switching off some combination of endogenous labor supply, the borrowing constraint, type heterogeneity, idiosyncratic risk and the life-cycle elements. The paper does not give enough information to reproduce these. Each version is ``recalibrated to match the same targets as in the benchmark'', but apart from $\beta$ (reported in the table) and $\sigma=2$ for M1 (footnote 21) the paper does not say which parameters are recalibrated or to what values. Nor does it say what replaces the borrowing constraint when it is removed, which matters for M7, where idiosyncratic risk is present. The released Fortran codes contain none of these versions, so they cannot fill the gaps. Any replication of Table 4 would therefore rest on our own choices of recalibration and borrowing limit rather than on CKK2009's, and would require eight further calibrations and optimal tax searches.
+
+\section{Model}\label{sec:model}
+
+The model is a general equilibrium OLG model. The finite-horizon value function problem has one decision variable (hours worked $l$), one endogenous state (assets $a$), one exogenous state (idiosyncratic labor productivity $z$, seven values), and $J=81$ periods (ages 20 to 100). There are $N=2$ permanent types of agents, indexed by $i$, each of mass one half. The household value function problem is
+\begin{align*}
+ V(a,z,i,j)  = & \max_{l,a'} \frac{\big(c^{\gamma_c}(1-l)^{1-\gamma_c}\big)^{1-\gamma}}{1-\gamma} + \beta s_j E_j [V(a',z',i,j+1)|z] \\
+ \text{subject to } & (1+\tau_c)c+a' = y_{l} - \tau_{ss}\min\{y_{l},\bar{y}\} + (1+r)(a+Tr_{beq}) - T + SS\, \mathbb{I}_{(j \geq J_r)} \\
+ & y_{l}=w \epsilon_j z \alpha_i l\, \mathbb{I}_{(j<J_r)} \\
+ & y_{l}^{taxable}= y_{l}-0.5 \tau_{ss} \min\{y_{l},\bar{y}\}, \qquad y_k = r(a+Tr_{beq}) \\
+ & a'\geq 0, \quad 0\leq l \leq 0.99
+\end{align*}
+with $V(a,z,i,J+1)=0$. Households face idiosyncratic labor productivity shocks $z$ (an AR(1) in logs, discretized to seven states) and choose hours $l$ and next period assets $a'$; consumption $c$ is residual from the budget constraint. Labor productivity also has a deterministic age component $\epsilon_j$ (Hansen, 1993) and a permanent-type component $\alpha_i=\exp(\pm\sigma_\alpha)$. Retirees ($j\geq J_r=46$, age 65) cannot work and receive a pension $SS$. Assets of the deceased are redistributed lump-sum across the living as $Tr_{beq}$. Households discount the future by $\beta$ and the conditional probability of survival $s_j$. Newborns have zero assets and the middle value of $z$.
+
+\paragraph{Taxes.} The payroll tax $\tau_{ss}$ is levied on labor earnings up to $\bar{y}$; half is nominally paid by the employer, and since the firm ignores the payroll tax (eqn 10 of the paper, $w$ is the gross wage) the household pays all of it, with the employer half deductible from taxable income. The consumption tax rate is $\tau_c$. The income tax $T$ depends on the tax system:
+\begin{itemize}
+ \item Benchmark (US) system: Gouveia-Strauss on total income, $T=T^{GS}(y_l^{taxable}+y_k)$ with $T^{GS}(y)=\tau_{\kappa 0}\big(y-(y^{-\tau_{\kappa 1}}+\tau_{\kappa 2})^{-1/\tau_{\kappa 1}}\big)$, $\tau_{\kappa 0}=0.258$, $\tau_{\kappa 1}=0.768$.
+ \item Reform systems (eqn 25): $T=T^{GS}(y_l^{taxable})+\tau_k y_k$, a Gouveia-Strauss labor income tax plus a proportional capital income tax.
+\end{itemize}
+In both, $\tau_{\kappa 2}$ balances the government budget. The codes work with the equivalent deduction $d=\tau_{\kappa 2}^{-1/\tau_{\kappa 1}}$ rather than $\tau_{\kappa 2}$ itself, for the reason given in Appendix \ref{sec:deduction}.
+
+\paragraph{General equilibrium.} Prices and government variables $\{r,w,G,SS,\bar{y},d,Tr_{beq}\}$ (with $d$ the deduction, equivalently $\tau_{\kappa 2}=d^{-\tau_{\kappa 1}}$) are determined by: $r$ equals the marginal product of capital net of depreciation, and $w$ the marginal product of labor, with capital $K=$ assets of the living plus accidental bequests; $G=0.17Y$ (benchmark only; $G$ is then held fixed in all reforms, so this condition and $G$ are dropped); the social security budget $SS\times(\text{mass retired})=$ payroll tax revenue; $\bar{y}=2.305 Y$; the government budget $G=T+\tau_c C$; and $Tr_{beq}$ equals the assets left by the deceased. The general equilibrium is solved by shooting (\texttt{heteroagentoptions.fminalgo=5}), the same damped fixed-point iteration as the authors' \texttt{NEWTON.F90}.
+
+\paragraph{Optimal tax system.} The government maximizes the ex ante expected lifetime utility of a newborn (eqn 26), $\frac{1}{2}\sum_i V(0,\bar{z},i,1)$, over $(\tau_k,\kappa_0,\kappa_1)$, with $\kappa_2$ balancing the budget as part of the general equilibrium. CKK2009's Fortran searches over only 55 candidate systems, $\tau_{\kappa 0}=0.23$, $\tau_{\kappa 1}\in\{6,6.5,7,7.5,8\}$, $\tau_k\in\{0.30,0.31,\dots,0.40\}$, solving the general equilibrium at each and picking the best, so their reported optimum ($\tau_k=0.36$, $\tau_{\kappa 0}=0.23$, $\tau_{\kappa 1}\approx 7$) is only as accurate as that grid, and as their general equilibrium tolerance of 0.0025 (relative to $Y$, \texttt{NEWTON.F90}); Appendix \ref{sec:fortransearch} describes their search and an error in the released code. This replication does the same nested search on a much finer grid: 9 values of $\tau_{\kappa 0}$ (0.18 to 0.34), 11 of $\tau_{\kappa 1}$ (2 to 20 in steps of 2, and $\infty$) and 15 of $\tau_k$ (0.22 to 0.50), 1485 general equilibria, each solved to a tolerance of $10^{-5}$ by Anderson acceleration of the shooting map and warm-started from the nearest already-solved grid point. The lower bound of 0.18 on $\tau_{\kappa 0}$ was chosen because below it many of the tax systems have no equilibrium: with a low $\tau_{\kappa 0}$ (and a low $\tau_k$) the budget cannot be balanced even with a zero deduction, and the deduction cannot go below zero ($d\geq 0$). A first run starting the grid at 0.14 found exactly this at its first points (the deduction driven to zero with the budget still short), consistent with CKK2009's remark that $(\kappa_0,\kappa_1,\tau_k)$ are restricted to systems for which some $\kappa_2$ balances the budget. Any remaining grid points without an equilibrium are excluded when choosing the optimum. $\tau_{\kappa 1}=\infty$ is the limiting tax $\tau_{\kappa 0}\max\{y-d,0\}$, a flat tax above the deduction; it was added because welfare was still rising slightly at $\tau_{\kappa 1}=20$. At $\tau_{\kappa 1}=20$ the tax is already close to that limit: writing $x=y/d$, the average tax rate is $\tau_{\kappa 0}\big(1-(1+x^{\tau_{\kappa 1}})^{-1/\tau_{\kappa 1}}\big)$ and the marginal rate $\tau_{\kappa 0}\big(1-(1+x^{\tau_{\kappa 1}})^{-1/\tau_{\kappa 1}-1}\big)$, so the two differ only within about 10 percent of the deduction (the marginal rate ramps from about 11 to 88 percent of $\tau_{\kappa 0}$ as income goes from $0.9d$ to $1.1d$, where the limit has a step), and the average rate differs by at most $3.4$ percent of $\tau_{\kappa 0}$, at $y=d$. CKK2009's own 55-point grid is also run as a check. (A joint CMA-ES over the three taxes and the six prices, with a penalty on the equilibrium conditions, was tried first and abandoned: at a small penalty weight it converges to a non-equilibrium with no taxes and a tripled wage, and at a large weight the welfare signal is swamped by the penalty.)
+
+\paragraph{Welfare decomposition (Table 3).} Footnote 18 of the paper defines $W(c_*,l_0)=W(c_0(1+CEV_C),l_0)$ and $W(c_*,l_*)=W(c_*(1+CEV_L),l_0)$, so $1+CEV=(1+CEV_C)(1+CEV_L)$; the level effect is $CEV_{CL}=C_*/C_0-1$ and $1+CEV_C=(1+CEV_{CL})(1+CEV_{CD})$. All of these are computed with \texttt{ValueFnFromPolicy} on the benchmark policy ($l_0$ and $k_0'$): consumption is residual, so $c_0$ is this policy evaluated at the benchmark prices and taxes, and $c_*$ is this policy evaluated at the optimal prices and taxes; the $(1+CEV)$ is a constant multiplying $c$ in the return function. \rob{The paper says only that ``a similar decomposition applies to leisure''; I take the leisure level effect to be the consumption-equivalent of scaling leisure by aggregate leisure, $1+CEV_{LL}=(\text{Leisure}_*/\text{Leisure}_0)^{(1-\gamma_c)/\gamma_c}$, which is inferred rather than stated.} With the separable utility of Section VC the $(1+CEV)$ scaling has no closed form (utility is not homogeneous in $c$), so the total CEV is also found with \texttt{ValueFnFromPolicy}: solve $W(c_0(1+CEV),l_0)=W(c_*,l_*)$ for $CEV$. $CEV_C$, $CEV_L$ and the consumption level/distribution split are then computed exactly as above; only the leisure level effect, which uses the homogeneity, is not available. The paper reports no Table 3 for the separable model, so these numbers have nothing to be compared against.
+
+\paragraph{Separable utility (Section VC, Table 5).} Parts 7--9 of the code solve the model again with separable utility, which replaces the period utility by eqn (22), $\frac{c^{1-\sigma_1}}{1-\sigma_1}+\chi\frac{(1-l)^{1-\sigma_2}}{1-\sigma_2}$ with $\sigma_1=2$, $\sigma_2=3$, $\chi=1.92$, $\beta=0.972$ (Fortran: 0.97172), and the labor productivity process by $(\sigma^2_\alpha,\rho,\sigma^2_z)=(0.19,0.995,0.0841)$ (footnote 31). Everything else, including $G/Y=0.17$, is as in the main model. The optimal tax search uses a grid of the same size and steps as the main model, recentred on CKK2009's separable optimum: $\tau_{\kappa 0}$ from 0.26 to 0.42, $\tau_{\kappa 1}$ as in the main model, and $\tau_k$ from 0.08 to 0.36. The CEV is found as described under the welfare decomposition above. CKK2009 report an optimum of $\tau_k=0.21$, $\tau_{\kappa 0}=0.34$, $\tau_{\kappa 1}\approx 18$ (a deduction of \$10,800) and Table 5 (which labels the CEV ``ECV'' and gives it to one decimal).
+
+\paragraph{Government debt (Section VC, Table 6).} Part 11 of the code adds government debt $B$. The paper does not write out the equations, so the replication uses the standard steady-state ones with population growth $n$: per-capita debt satisfies $(1+n)B=(1+r)B+G-T$, so the government budget becomes $G+(r-n)B=T+\tau_c C$, and households' assets $K+Tr_{beq}$ are the capital stock plus the debt, so firms use $K+Tr_{beq}-B$. For each debt/GDP ratio in Table 6 ($-1.00$, $-0.20$, $0$, $0.20$, $1.00$), $B$ is set in a benchmark general equilibrium (benchmark tax system, $G/Y=0.17$) to hit the ratio, and $B$ and $G$ are then held fixed in the tax reforms; other parameters are not recalibrated. Following the paper's footnote 38, the tax search is over a flat capital income tax $\tau_k$ and a flat labor income tax $\tau_l$ above a deduction $d_l$ (that is, $\tau_{\kappa 1}=\infty$, with $\tau_l=\tau_{\kappa 0}$), with the deduction balancing the budget. The grid has 8 values of $\tau_l$ (0.14 to 0.28) and, for each debt level, 21 values of $\tau_k$ in steps of 0.02, from 0.14 below to 0.26 above CKK2009's optimum for that level (extended upward because, as in the main model, the replication's optimal $\tau_k$ is higher than CKK2009's). $d_l$ is converted to dollars with benchmark GDP per capita equal to \$42,000, and $w$, $K$ and hours are relative to the zero-debt optimum, as in the paper.
+
+\paragraph{Government debt results.} Of the 840 grid points (168 per debt level), 55 have no general equilibrium. They lie in the low-tax corner, where the deduction falls to zero and the budget still does not balance, and, at debt/GDP 1.00, also at capital taxes of 0.79--0.81. These points are excluded when choosing the optimum, and every optimum lies inside its grid. Table~\ref{tab:CKK2009_table6} reproduces the pattern of CKK2009's Table 6. As debt rises, the optimal capital income tax rises (from 38 to 49 percent, against CKK2009's 24 to 55), the labor income tax stays at about 20 percent (18--22, against 20--21), and the deduction falls (from \$11,300 to \$5,400, against \$13,400 to \$4,000). The interest rate rises (3.99 to 8.29 percent, against 3.43 to 9.33), and capital and wages fall, while hours barely move. At debt/GDP 0.20 the replication is within a few tenths of CKK2009 on every column. At zero debt it gives $\tau_k=0.41$, $\tau_l=0.20$, which matches the main-model optimum (0.42 on that grid's coarser $\tau_k$ steps; the problem is the same, since the main model's optimum also has $\tau_{\kappa 1}=\infty$). The replication responds less to debt than CKK2009 at both ends: capital ranges from 0.77 to 1.26 of its zero-debt level, against 0.70 to 1.36. The largest gap is the capital tax at debt/GDP $-1.00$ (38 against 24 percent), where welfare is flat near the optimum: $\tau_l=0.24$, $\tau_k=0.34$ is within 0.01 percentage points of it.
+
+\section{Notational differences}
+Notational differences from \cite*{ConesaKitaoKrueger2009}, originals in parentheses: age of retirement is $J_r$ ($j_r$); age-conditional survival probability is $s_j$ ($\psi_j$); total factor productivity is $A$ ($Z$); accidental bequest transfers are $Tr_{beq}$ ($Tr$); idiosyncratic labor productivity is $z$ ($\eta$); the consumption share in utility is $\gamma_c$ ($\gamma$) and risk aversion is $\gamma$ ($\sigma$); the income tax parameters are $\tau_{\kappa 0}$, $\tau_{\kappa 1}$, $\tau_{\kappa 2}$ ($\kappa_0$, $\kappa_1$, $\kappa_2$).
+
+For more details on the model see \cite*{ConesaKitaoKrueger2009}.
+
+\appendix
+
+\section{What is taken from the Fortran codes}
+\label{sec:fortran}
+\begin{itemize}
+ \item $\gamma_c=0.377$, $\gamma=4$, $\beta=1.00093$ (\texttt{PARAMS.F90}; Table 1 of the paper rounds $\beta$ to 1.001).
+ \item The benchmark tax system applies Gouveia-Strauss to total income (\texttt{indext=1}); the reforms apply it to labor income with a flat $\tau_k$ on capital income (\texttt{indext=2}).
+ \item The budget constraint, in particular $(1+\tau_c)$ and the household bearing the full payroll tax (\texttt{HOUSEHOLD.F90}).
+ \item $z$: Tauchen-Hussey with seven states, innovation standard deviation 0.17 and $\rho=0.98$, normalized to mean one (\texttt{LABOR.F90}, \texttt{Markov.f}). Note \texttt{(1-rho**2)**(1/2)} is integer division in the Fortran, so 0.0289 is the innovation variance, not the unconditional variance.
+ \item Survival probabilities from the Bell-Miller population counts, and the 45-value Hansen age-efficiency profile (\texttt{DEMOGRAPHICS.F90}).
+ \item Asset grid on $[0,75]$ with curvature 2.5; hours on $[0,0.99]$ (\texttt{GRID.F90}). This replication uses 1001 and 200 points (the Fortran: 101 with interpolation, and 66).
+ \item $\bar{y}/Y=87000/37748=2.305$ (\texttt{PARAMS.F90}).
+\end{itemize}
+
+\section{How CKK2009's codes search for the optimal tax system, and an error in them}
+\label{sec:fortransearch}
+
+The released Fortran (\href{https://doi.org/10.3886/E113284V1}{replication package}, README: ``if \texttt{indext=2} is selected, equilibrium is computed for each of the tax grids specified in \texttt{gridtax.f90}'') is a nested grid search:
+\begin{itemize}
+ \item \texttt{GRIDTAX.F90} sets the candidate tax systems: $\kappa_0=0.23$, $\kappa_1\in\{6,6.5,7,7.5,8\}$, $\tau_k\in\{0.30,0.31,\dots,0.40\}$, so 55 systems. There is no grid for the separable-utility model; it must have been edited by hand for Section VC.
+ \item \texttt{EVALUATE.F90} loops over the 55 systems and at each calls \texttt{NEWTON.F90}, which despite its name is a damped fixed-point iteration (\texttt{adj=0.2}) on five unknowns: $r$, aggregate labor $N$, $\kappa_2$, bequests $Tr$ and $SS$; $w$, $K$ and $Y$ follow from the firm's first-order conditions, $\bar{y}=2.305\,Y$ is set directly and $G$ is fixed. Within each iteration $\kappa_2$ is not damp-stepped but solved exactly by Brent's method (\texttt{dzbren} on \texttt{TAXFN.F90}) holding the distribution fixed, and the result is then damped. Every grid point starts from the same fixed initial guess. The convergence tolerance is $0.0025$, relative to $Y$ for the asset market and the government budget.
+ \item At each equilibrium the code computes several welfare measures and stores them in \texttt{matresul}: column 14 is the age-weighted average of value functions, column 15 is \texttt{socwelf2}, the ex ante welfare of a newborn (the paper's eqn 26), column 16 is period-utilitarian, and columns 17 and 18 are the low and high ability types.
+\end{itemize}
+The error: the best system is selected by the test \texttt{if (matresul(a0c,a1c,taukc,12)>minwel)}, and column 12 of \texttt{matresul} is the \emph{average tax rate}, $\texttt{Totinctax}/(Y-\delta K)$, not a welfare measure (those are columns 14--18). As released, \texttt{opttax} and the saved optimal policy functions therefore belong to the grid point with the highest average income tax rate, not the highest welfare. Since \texttt{matresul} itself is written out, the paper's reported optimum ($\tau_k=0.36$, $\kappa_0=0.23$, $\kappa_1\approx 7$) was presumably read off the saved results by hand, or comes from a different version of the code. Two consequences for the replication: the paper's optimum is accurate only to the grid ($0.01$ in $\tau_k$, $0.5$ in $\kappa_1$, $\kappa_0$ not searched) and to a general equilibrium tolerance of $0.0025$, so Table 2 should not be expected to match to two decimals from a finer, more accurate search; and the $\kappa_2$-by-Brent step explains why their budget balance converges quickly, where a damped step on $\kappa_2$ (as this replication first used) is very slow. Since the replication works fine, reproducing CKK2009's Table 2 at their reported optimal tax system (Table \ref{tab:CKK2009_labourgrid}), the error is presumably just a change made to the codes after the paper was written, when they were uploaded, and did not affect the paper's results.
+
+\section{Solving for $\kappa_2$: iterate on the deduction, not on $\kappa_2$}
+\label{sec:deduction}
+
+In every tax system $\kappa_2$ is pinned down by government budget balance, so it is one of the general equilibrium unknowns. The general equilibrium is solved by iterating on the unknowns, each step moving each unknown in proportion to the residual of its equilibrium condition (shooting, accelerated by Anderson acceleration). This only works well if the unknown is measured in units in which a given residual calls for a similar-sized step everywhere in the region being searched. $\kappa_2$ is not such a unit. Write the Gouveia-Strauss tax as
+\begin{equation*}
+ T(y)=\kappa_0\Big(y-\big(y^{-\kappa_1}+\kappa_2\big)^{-1/\kappa_1}\Big)=\kappa_0\Big(y-\big(y^{-\kappa_1}+d^{-\kappa_1}\big)^{-1/\kappa_1}\Big), \qquad d\equiv\kappa_2^{-1/\kappa_1}.
+\end{equation*}
+For large $\kappa_1$ this is approximately $\kappa_0\max\{y-d,0\}$, a flat tax at rate $\kappa_0$ with deduction $d$ (and as $\kappa_1\to\infty$ it is exactly that, which is the limit case \citet{FehrKindermann2015} use), and for any $\kappa_1$, $d$ is measured in units of income. The trouble is the map from $d$ to $\kappa_2=d^{-\kappa_1}$. In the benchmark, $\kappa_1=0.768$ and the equilibrium has $\kappa_2\approx 2.0$, i.e.\ $d\approx 0.41$. In the reforms CKK2009 search over, $\kappa_1$ is between 6 and 8, and a deduction of the size they report (\$7,200 against \$42,000 of income per capita, about 0.17 of income, so roughly $0.15$--$0.2$ in model units) needs $\kappa_2=d^{-6}\approx 10^4$--$10^5$. Moreover, near those values the budget barely responds to $\kappa_2$: $\partial T/\partial\kappa_2$ is of order $10^{-6}$ per unit of $\kappa_2$.
+
+The first runs of this replication iterated on $\kappa_2$ itself, with the step size that had worked for the benchmark, and starting each reform from the benchmark prices. In the reforms this was disastrous: each additive step moved $\kappa_2$ by about $0.1$, it needed to travel from 2 to about $1.5\times 10^4$, and as it approached that region the steps implied by the residual became smaller still. On CKK2009's own grid ($\kappa_0=0.23$, $\kappa_1=6$, $\tau_k=0.30$--$0.33$) each general equilibrium took about seven hours and three of the first four hit the iteration limit with only the budget condition unsatisfied ($\kappa_2$ had reached 885 at the first point and about $1.5\times 10^4$ at the next three); acceleration cannot fix a badly scaled unknown.
+
+The codes therefore use the deduction $d$ as the unknown, and compute $\kappa_2=d^{-\kappa_1}$ inside the tax function. This is the same tax function and the same equilibrium, only a different variable to iterate on. $d$ is of the same magnitude in the benchmark and in every reform, and the budget responds to it at a roughly constant rate (revenue falls by about $\kappa_0$ times the mass of taxpayers, roughly $0.2$, per unit of $d$), so a fixed step size is close to a Newton step throughout. As a by-product $d$ is directly comparable to the deduction CKK2009 report. CKK2009's own codes avoid the problem differently: within each iteration they solve the budget for $\kappa_2$ exactly by Brent's method, holding the distribution fixed (Appendix \ref{sec:fortransearch}), so their iteration never steps in $\kappa_2$.
+
+\bibliographystyle{plainnat}
+\bibliography{App_ConesaKitaoKrueger2009}
+
+\clearpage
+
+\begin{table}[htp]
+\centering
+\begin{tabular}{c}
+\includegraphics[width=120mm]{./OriginalTablesFigures/CKK2009_Table2.png} \\
+\\
+\begin{minipage}{0.9\textwidth}
+\input{../SavedOutput/LatexInputs/CKK2009_Table2.tex}
+\end{minipage}
+\end{tabular}
+\caption{Table 2 of CKK2009: changes in aggregate variables in the optimal tax system. Top: original from paper. Bottom: replicated.}
+\label{tab:CKK2009_table2}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\begin{tabular}{c}
+\includegraphics[width=120mm]{./OriginalTablesFigures/CKK2009_Table3.png} \\
+\\
+\begin{minipage}{0.9\textwidth}
+\input{../SavedOutput/LatexInputs/CKK2009_Table3.tex}
+\end{minipage}
+\end{tabular}
+\caption{Table 3 of CKK2009: decomposition of welfare. Top: original from paper. Bottom: replicated.}
+\label{tab:CKK2009_table3}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\begin{tabular}{c}
+\includegraphics[width=120mm]{./OriginalTablesFigures/CKK2009_Table5.png} \\
+\\
+\begin{minipage}{0.9\textwidth}
+\input{../SavedOutput/LatexInputs/CKK2009sep_Table5.tex}
+\end{minipage}
+\end{tabular}
+\caption{Table 5 of CKK2009: changes in aggregate variables in the optimal tax system, separable utility. Top: original from paper. Bottom: replicated.}
+\label{tab:CKK2009_table5}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\begin{tabular}{c}
+\includegraphics[width=130mm]{./OriginalTablesFigures/CKK2009_Table6.png} \\
+\\
+\begin{minipage}{0.95\textwidth}
+\input{../SavedOutput/LatexInputs/CKK2009_Table6.tex}
+\end{minipage}
+\end{tabular}
+\caption{Table 6 of CKK2009: government debt and the optimal tax system. Top: original from paper. Bottom: replicated.}
+\label{tab:CKK2009_table6}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\begin{minipage}{0.95\textwidth}
+\input{../SavedOutput/LatexInputs/CKK2009_LabourGrid.tex}
+\end{minipage}
+\caption{Table 2 recomputed at the replication's optimal tax system and at CKK2009's, each with the replication's 200-point labor grid and CKK2009's 66-point labor grid. The last column is CKK2009's Table 2.}
+\label{tab:CKK2009_labourgrid}
+\end{table}
+
+\begin{figure}[htp]
+\begin{center}
+\begin{tabular}{c}
+\includegraphics[width=130mm]{./OriginalTablesFigures/CKK2009_Figure1.png} \\
+\includegraphics[width=130mm]{../SavedOutput/Graphs/CKK2009_Figure1.png}
+\end{tabular}
+\end{center}
+\caption{Figure 1 of CKK2009: life-cycle profiles of assets, labor supply, consumption and taxes, both productivity types, benchmark and optimal tax systems. Top: original from paper (in \$1,000). Bottom: replicated (model units).}
+\label{fig:CKK2009_figure1}
+\end{figure}
+
+\end{document}
