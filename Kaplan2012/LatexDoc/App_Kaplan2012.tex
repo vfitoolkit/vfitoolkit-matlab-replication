@@ -1,0 +1,496 @@
+\documentclass[11pt,fleqn]{article}
+
+\textheight=23.3cm
+\textwidth=16.5cm
+\topmargin=-15mm
+\oddsidemargin=0cm
+
+\usepackage{enumerate}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{ulem}
+\usepackage{graphicx}
+\usepackage{wrapfig}
+\usepackage{pdflscape}
+\usepackage[sidewaysfigure]{rotating}
+\usepackage{natbib}
+\usepackage{multirow}
+\newcommand{\tb}{\hspace*{3mm}}
+\bibpunct{(}{)}{;}{a}{,}{,}
+\parskip=3mm
+\parindent=5mm
+\baselineskip=17pt
+
+\usepackage{amsthm}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\qedsymbol}{\textit{Q.E.D.}}
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={Kaplan (2012) - Inequality and the Life-Cycle},
+  pdfauthor={Robert Kirkby},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue,
+  breaklinks=true
+}
+
+
+\begin{document}
+
+
+%===============================
+\newcommand{\rob}[1]{{\noindent\color{blue}\bf #1}}
+\newcommand{\robc}[1]{{\noindent\color{blue}\bf R: #1}}
+%===============================
+
+\title{Kaplan (2012) - Inequality and the Life-Cycle}
+\author{Robert Kirkby}
+\date{\today}
+\maketitle
+\sloppy
+
+Brief description of a replication of \cite*{Kaplan2012}, hereafter K2012. This is not intended as a full description of the model; rather, the goal is to show how the model is expressed in terms of the VFI Toolkit and how the empirical target moments are rebuilt from the underlying survey microdata (PSID, CEX, CPS). For a full description see the original paper.
+
+The replication covers every table and figure in the paper and its appendices: the data side (every life-cycle moment K2012 targets, rebuilt from the microdata), the three estimations of the benchmark model in his Table 1, the four estimations of the time-endowment-shock model in his Table 2, the same seven estimations with cohort rather than year effects in his Tables 5 and 6, his model-fit Figures 1--2 and 5--9, and the data exhibits Table 3 (sample selection), Figure 3 (the CPS hours distribution), Figure 4 (weeks unemployed), Figure 10 (CEX and PSID compared), Figures 11--15 (alternative empirical choices, including the consumption definition in Figure 14), and Table 4 and Figure 16 (the wage process). Each table and figure is shown with the original from the paper above our replication.
+
+The main results are as follows. In Table 1, the means-only estimation fits as well as the paper's ($p=0.38$ against his $0.45$), and the other two columns are rejected, as in the paper and for the same reasons: fixing the borrowing limit at zero breaks the consumption and hours profiles, and the benchmark model cannot match the shape of the variance profiles. In Table 2, the two covariance columns are rejected, as in the paper, because the model cannot match the life-cycle covariances of consumption with hours and with wages. The two variance-only columns, which K2012 does not reject ($p=0.28$ and $0.26$), are rejected here ($p=0.0004$ and $0.0003$). Section~\ref{sec:resultst2} traces that difference to wealth accumulation at high risk aversion, not to the search missing an optimum. With cohort effects (Tables 5 and 6) the mean consumption profile becomes much flatter, and the model cannot match it: every column is rejected, including the two that pass or are borderline in the paper (his Table 5 column 1 and Table 6 columns 1--2), and re-estimating Table 5 column 1 from his published point does not change this (Section~\ref{sec:resultscohort}). Across all fourteen estimations our risk aversion is lower than his.
+
+K2012's headline claim is that the benchmark model cannot generate the decline in the cross-sectional inequality of annual hours over the first half of the working life, and that involuntary unemployment, combined with nonseparability between the extensive and intensive margins of hours, allows it to. The first part holds in the replication. In our PSID data the variance of log hours falls from 0.120 at experience 3 to 0.063 at experience 18 before rising to 0.085 by experience 38, while the benchmark model (Table 1 column 3) delivers a flat 0.073--0.077 over the first half of the working life; the hours-variance block is about half of its $J$ (146 of 297). The time-endowment shocks fix this: in Table 2 columns 1--2 the model's variance falls from 0.100 at experience 3 to 0.070 by experience 18, the hours-variance block drops to 48--50, and the total $J$ to 197--198. The second part does not hold here. The nonseparability parameter is estimated at $\chi=-0.04$ (interval $-0.15$ to $0.07$; his $-0.36$), and the lazy-types correlation at $\rho_{\varphi,\bar\pi}=-0.05$ (interval $-0.30$ to $0.20$; his $0.74$), and the two variants fit equally well. In our estimates the shocks themselves produce the declining hours inequality, with an essentially separable disutility of work. Two qualifications: these columns are still rejected ($p=0.0004$, where he passes), and the model's variance of log usual weekly hours stays well below the data's (Figure~\ref{fig:Kaplan2012_fig8}), with much of the intensive-margin dispersion attributed to measurement error. The same pattern holds with cohort effects (Table 6).
+
+\section{Model description}
+
+The model is a partial-equilibrium incomplete-markets life-cycle economy with a nontrivial labor supply decision. Each household consists of a single worker who lives for $J$ years, works until retirement at age $J_r$ (36 working years, potential experience 3--38), and faces no mortality risk before retirement ($S_j=1$ for $j < J_r-1$; survival risk with perfect annuity markets afterwards). Preferences are time-separable,
+\begin{align*}
+ \mathbb{E} \sum_{j=1}^{J} \beta^{j-1} S_j \left[ \frac{c_{ij}^{1-\gamma}}{1-\gamma} - \varphi_i \frac{H_{ij}^{1+\sigma}}{1+\sigma} \right],
+\end{align*}
+where $\gamma$ is relative risk aversion, $1/\sigma$ the Frisch elasticity, and $\varphi_i$ a household-specific fixed disutility of work. Log wages follow the four-component exogenous process
+\begin{align*}
+ \log w_{ij} = \kappa_j + \alpha_i + z_{ij} + \varepsilon_{ij}, \qquad z_{ij} = \rho z_{ij-1} + \eta_{ij},
+\end{align*}
+with $\kappa_j$ a deterministic experience profile, $\alpha_i$ a fixed effect, $z_{ij}$ a persistent AR(1), and $\varepsilon_{ij}$ an iid shock whose variance is age-dependent. Households save in a single risk-free asset subject to a borrowing limit $\underline{a}$, face a progressive labor-income tax, proportional capital-income and consumption taxes, and a social-security system whose benefits condition on $\alpha_i$. The budget constraint of a working-age household is
+\begin{align*}
+ (1+\tau_c) c_{ij} + a_{ij+1} \le R(1-\tau_a) a_{ij} + w_{ij} H_{ij} - \varsigma(w_{ij} H_{ij}), \qquad H_{ij}\le 1, \qquad a_{ij+1} \ge \underline{a} .
+\end{align*}
+In the time-endowment-shock extension (K2012 Section 8, his Table 2) each working-age household also draws an iid shock $\bar{h}_{ij} \in \{0.63, 0.97, 1\}$ to its time endowment. Earnings become $w_{ij}\bar{h}_{ij}H_{ij}$ and the disutility of work becomes $\varphi_i (\bar{h}_{ij}^{\chi} H_{ij})^{1+\sigma}/(1+\sigma)$. Each of the two low values has probability $(1+\rho_{\varphi,\bar\pi}\,\varphi_i/E[\varphi])\,u_j/2$, where $u_j$ is K2012's age profile of unemployment probabilities. $\chi$ governs how the shock enters preferences; $\rho_{\varphi,\bar\pi}$ lets households with a high disutility of work draw the shock more often (his ``lazy types'').
+
+\subsection{VFI Toolkit implementation}
+
+The model is set up in \verb|Kaplan2012.m|, the single driver script in the replication folder; every other code file (data builds, moment functions, model functions, tables, figures, diagnostics) lives in \verb|Kaplan2012subcodes/|, and each run is recorded to \verb|Kaplan2012_Diary.txt|. The main components:
+\begin{itemize}
+ \item Decision variables $(h, a')$ with endogenous asset state $a$. The age-dependent exogenous states are the persistent AR(1) $z$ jointly with the time-endowment shock $\bar h$ (via \verb|ExogShockFn|, \verb|Kaplan2012_ExogShockFn.m|), and the age-dependent iid $\varepsilon$ (via \verb|EiidShockFn|, \verb|Kaplan2012_EiidShockFn.m|). In the benchmark model $\bar h=1$.
+ \item The fixed effects are permanent types: $\varphi \times \alpha$ ($3 \times 5 = 15$ types) via \verb|Names_i|, so the social-security benefit can condition on $\alpha_i$ as in the paper.
+ \item Flow utility and the budget constraint are in \verb|Kaplan2012_ReturnFn.m|; consumption for the model moments in \verb|Kaplan2012_ConsumptionFn.m|.
+ \item Estimation uses \verb|EstimateLifeCycleModel_PType_MethodOfMoments|. K2012 estimates $(\gamma, \sigma, \underline{a}, CV(\varphi))$ and calibrates $(\beta, E[\varphi])$ by nested root-finds inside every objective evaluation; we instead estimate all six parameters jointly, with his wealth calibration target entering as a heavily over-weighted moment (so that it binds like his exact constraint) and his aggregate-hours target subsumed by the 36 hours-mean cells. Appendix~\ref{app:multicollinearity} examines this choice.
+ \item Numerical configuration: a 501-point signed-cubic asset grid spanning $-10$ to $+30$ average annualized wages (dense near zero, where the wealth mass and the borrowing limit are), the toolkit's grid interpolation layer (\verb|gridinterplayer|, 15 interpolation points) and divide-and-conquer value-function iteration. The mapping from $(E[\varphi^{pow}], CV[\varphi^{pow}])$ and $(\gamma,\sigma)$ to the per-type $\varphi_i$ (K2012's \verb|SetParameters.f90|), and the initial distribution of $\bar h$, are rebuilt at every parameter guess via the toolkit's \verb|ParametrizeParamsFn| (\verb|Kaplan2012_PhiTransform.m|).
+\end{itemize}
+
+\section{Data: rebuilding the target moments}
+
+K2012's targets are life-cycle profiles (potential experience 3--38) of means, variances and covariances of residual log consumption, log hours and log wages, plus wealth moments; the residuals come from a first-stage regression on experience dummies, education$\times$year dummies, and race (paper pg 478 and Appendix B). Following his Appendix B (eq.\ 11 is an unweighted average, and survey weights are mentioned only for the CPS), the PSID and CEX moments are unweighted; the CPS statistics use the ASEC person weights as in the paper. The first-stage regression is \verb|Kaplan2012_PSIDResidualRegression.m|. The 95\% bands in the figures, and the data-moment covariance matrix used in estimation, come from a bootstrap with 250 repetitions following K2012 pg 504--505: PSID clustered by individual, CEX stratified by experience (\verb|Kaplan2012_BootstrapMoments.m|).
+
+\subsection{PSID}
+
+Built by \verb|Kaplan2012_EmpiricalMoments_PSID.m| from a PSID extract covering the 1968--2005 waves. All eleven of K2012's Appendix A.1 selection criteria are applied (SRC sample, male heads, age 20--60, experience 3--38, one primary earner, hours 520--5200, minimum-wage and \$1M screens, etc.); the final sample is 44{,}415 observations against K2012's 46{,}369 (Table~\ref{tab:Kaplan2012_table3}), of which 44{,}290 enter the first-stage regressions. The build includes a Pareto (Hill MLE) top-coding correction, CPI-U deflation, the 7 wealth-supplement waves, approximate person-tracking for the autocovariance moments, and the head's weeks unemployed (for Figure 8).
+
+\subsection{CEX}
+
+Built by \verb|Kaplan2012_EmpiricalMoments_CEX.m| and \verb|Kaplan2012_CEXConsumptionPanel.m| from the BLS PUMD interview files, 1980--2003. It follows K2012 Appendix A.2, which adopts the sample of \cite{KruegerPerri2006}: consumer units with four completed consecutive quarterly interviews, assigned to survey year $y$ if the fourth interview took place before April of $y+1$; the head is the male reference person, or the male spouse when the reference person is female; age 20--60 and annual-hours 520--5200 screens; a one-primary-earner screen (drop CUs where another member's 12-month wage income is at least half the head's) and a minimum-wage screen (drop CUs where the head's implied hourly wage is below half the federal minimum wage). The Krueger-Perri complete-income-reporter restriction is also imposed. The one-primary-earner screen removes 49.8\% of the evaluable sample against 47.5\% in K2012's Table 3, and the final sample is 20{,}009 CU-years against K2012's 21{,}742. Nondurable consumption follows K2012 Appendix C.4 (as in Krueger-Perri): the 13 CEX summary expenditure categories (food, alcohol, tobacco, personal care, utilities/fuels/public services, household operations, public transportation, gasoline and motor oil, apparel, education, reading, health, miscellaneous), summed over the four interviews and equivalised by the OECD-modified scale. Using the summary categories rather than line items matches the paper and makes 1984--89 usable, since BLS PUMD lacks the expenditure line-item files for those years. Coverage is 1980--2003 except 1982--83, which BLS never released.
+
+\subsection{CPS}
+
+Built by \verb|Kaplan2012_EmpiricalMoments_CPS.m| from an IPUMS-CPS extract, ASEC 1976--2008, males only (1.47 million person-years); annual hours $=$ usual weekly hours $\times$ weeks worked.
+
+\subsection{The distribution of hours over the life cycle (Figure 3)}
+
+Figure~\ref{fig:Kaplan2012_fig3} reproduces K2012's Figure 3 from the CPS, following his Section 7: by age (22--55), raw rather than residual, males, ASEC weights. Panel (a) gives the variance of log annual hours for all men and six subgroups (married, not married, no children, children, in the labor force, own house). Panel (b) splits it into within-group and between-group parts, and panel (c) splits the cumulative change in the within-group variance into the effect of changes in the cell variances and the effect of composition, as in his Appendix D, eq.\ (13). As in his footnote 34, groups are cells of employment status, labor force status, education, marital status, number of children (0, 1, 2, 3 or more), home ownership and race. Panels (d)--(f) give the decomposition of the variance into weeks per year and usual hours per week, their correlation, and the 90--50 and 50--10 ratios of annual hours.
+
+The main features replicate. The variance of log annual hours falls from 0.65 at age 22 (his about 0.73) to around 0.2 by age 30, within every subgroup, and most of the decline is within groups. Of the fall up to age 30, weeks per year account for 62\% and usual hours per week for 27\% (his 65\% and 25\%), and the correlation of log weeks and log hours per week is flat at about 0.25 (his 0.25). The decline is in the bottom half of the distribution: the 90--50 ratio is flat while the 50--10 ratio falls. Two features differ. In panel (c), composition explains about half of the fall in the within-group variance up to age 30 ($-0.14$ of $-0.27$), where his figure has about a third ($-0.1$ of $-0.4$; his within-group variance also starts higher, at 0.55 against our 0.48). And our 50--10 ratio is much less extreme at the ends of the age range: 4.3 at age 22, where his is above 20 at ages up to 25 and from 52. His sample therefore has a much longer lower tail of annual hours among the youngest and oldest men than ours; we have not found the cause.
+
+\subsection{Sample selection (Table 3)}
+
+Table~\ref{tab:Kaplan2012_table3} reproduces K2012's Table 3, the observations lost at each stage of the sample selection. The PSID rows follow his order. Our extract has one row per person per wave, non-heads included, so the starting counts and the heads row are much larger than his (976{,}771 observations of 36{,}384 individuals, against his 221{,}520 and 16{,}920). From the males row on, the counts are comparable: for example 23{,}340 observations and 966 individuals lost to the one-primary-earner screen, against his 26{,}744 and 1{,}136. The unique-household column counts distinct individuals, as his text describes it: 5{,}194 in our final sample against his 5{,}469. The final PSID sample is 44{,}415 against his 46{,}369 (44{,}290 of them enter the first-stage regressions). The CEX column is built differently from his. Our selection collapses each consumer unit's four interviews to one record before the other screens, and applies the age and hours screens before the earner screens and the male-head, education and experience restrictions last; each row gives the loss at our step for that criterion, and three extra rows (survey years outside 1980--2003, the incomplete-income-reporter restriction, and other missing data) complete the accounting. His losses before his ``only 5th quarterly interview'' row are counts of interviews, ours after the collapse are counts of consumer units, so only the totals are comparable: 20{,}009 against his 21{,}742.
+
+\subsection{Weeks unemployed (Figure 4)}
+
+Figure~\ref{fig:Kaplan2012_fig4} reproduces K2012's Figure 4 from the head's weeks unemployed in the PSID (built as described in the deviations list), by experience and not residualised. The patterns match his: the share of heads with at least one week unemployed falls steeply over the first ten years and then slowly, and among those unemployed the mean is close to 10 weeks at every age. Our levels differ somewhat: the share falls from 0.25 to about 0.08 (his from 0.32 to about 0.10), and the standard deviation of weeks is about 10 (his about 8.5).
+
+\subsection{Comparing the CEX and PSID samples (Figure 10)}
+
+Figure~\ref{fig:Kaplan2012_fig10} reproduces K2012's Figure 10, which compares the joint distribution of wages and hours in the CEX and the PSID: the variances of residual log wages and log hours and their covariance, by experience. As in his figure, the hours variances are very close in the two surveys. Our PSID wage variance matches his (0.22 rising to about 0.33). Our CEX wage variance rises less, ending below the PSID's where his ends above it; it uses only the survey years with member earnings (see the deviations list). The wage--hours covariance is negative in the PSID in both, and positive in the CEX early in the life cycle in both, but ours then declines to around zero where his stays positive.
+
+\subsection{The wage process (Table 4, Figure 16)}
+
+Table~\ref{tab:Kaplan2012_table4} and Figure~\ref{fig:Kaplan2012_fig16} reproduce K2012's Table 4 and Figure 16, the estimates of the wage process from his Appendix E (\verb|Kaplan2012_WageProcess.m|). The residual log wage of the first stage is $\omega_{ij}=\alpha_i+z_{ij}+\varepsilon_{ij}$ with $z_{ij}=\rho z_{ij-1}+\eta_{ij}$, $z_{i0}=0$; the moments are its autocovariances in each experience/lag/year cell, up to 25 lags and with at least 30 pairs (347{,}666 pairs of a person's observations, in 4{,}412 cells), fitted by GMM with each cell weighted by its number of pairs. As in his benchmark, the transitory variance is a quartic in experience; columns (3)--(4) instead put time effects in both shock variances, which we model as quartics in calendar year. Columns (1) and (3) use the year-effects first stage, (2) and (4) the cohort-effects one. The 90\% intervals come from 250 bootstrap draws resampling persons, holding the first stage fixed. The model itself uses K2012's own wage-process estimates (from his code archive), so these estimates do not feed into Tables 1--2.
+
+The persistence and the shock variances replicate: $\rho$ is 0.963--0.968 (his 0.948--0.970), $\upsilon_\eta$ 0.016--0.018 (his 0.016--0.018), and the average transitory variance 0.070--0.073 (his 0.080--0.081), all within or next to his intervals. The variance of the fixed effect is lower than his, 0.031--0.050 against 0.059--0.066, though the intervals overlap. Figure~\ref{fig:Kaplan2012_fig16} shows the fit: the model tracks the variance of log wages by experience and the average autocovariance function, the estimated transitory variance falls steeply over the first ten years, flattens and rises again at the end of the working life, and the rise in the variance of wages comes from the persistent component, as in his figure.
+
+\subsection{Alternative empirical choices (Figures 11--15)}
+
+K2012's Appendix C shows how the life-cycle profiles of the first and second moments of log wages, log hours and log consumption change with his empirical choices. Figures~\ref{fig:Kaplan2012_fig11}--\ref{fig:Kaplan2012_fig15} reproduce his Figures 11, 12, 13 and 15 (\verb|Kaplan2012_DataSensitivity.m|). Each is built with the same first stage as the main text; mean log wages are shown relative to the first cell and mean log hours relative to the 5200-hour endowment, as in his figures.
+
+\textbf{Single-earner households (Figure 11).} The baseline sample keeps households with a single male earner or a second earner earning less than half his earnings; the two-earner households are the complement, and the full sample combines them (63{,}734 PSID observations, of which 19{,}319 two-earner; 36{,}723 CEX CU-years). As in his figure, the profiles have the same shapes in the three samples. Two-earner households have lower and flatter mean wages and hours, and their consumption variance is lower early in the life cycle; the full sample lies close to the baseline.
+
+\textbf{Age against experience (Figure 12).} With age (22--57, plotted as age minus 19) in place of potential experience, the profiles are very close, as in his figure. The one visible difference is the same as his: mean log wages rise by less over the life cycle by age (0.61 against 0.73 by experience; his 0.65 against 0.72).
+
+\textbf{Year against cohort effects (Figure 13).} Following his Appendix C.3, the time-effects profiles weight each year equally within a life-cycle cell, the cohort-effects profiles use education$\times$cohort dummies in the first stage and weight each cohort equally, and the raw profiles are plain cell averages. CEX consumption and wages are deflated by the CPI for these profiles, since the cohort-effects and raw versions do not absorb inflation. His finding replicates: the profiles that change are mean consumption, which rises far less with cohort effects (0.05 against 0.36 by experience 38; his about 0.15 against 0.25), and to a lesser extent mean wages and the wage variance late in the life cycle; the variances and covariances are otherwise almost identical across the three.
+
+\textbf{Consumption definition (Figure 14).} His Appendix C.4 compares nondurables with two broader definitions. \emph{Nondurables plus services from durables} adds entertainment, household furnishings and equipment, other lodging, other vehicle expenses, rented dwellings, imputed services from the owned home and imputed services from vehicles; \emph{total expenditure} replaces the imputed services with dwelling and vehicle purchases. We build both from the CEX summary categories: other vehicle expenses (finance charges, maintenance, insurance, rentals) are transportation less vehicle purchases, gasoline and public transportation, which is exact against the four components in every file that reports them; imputed home services are three times the owner's monthly rental equivalence (RENTEQVX); dwelling purchases are the owned-dwelling outlays (mortgage interest, property taxes, maintenance, repairs, insurance), since the CEX records home purchases as investment rather than expenditure. Two departures: imputed vehicle services are left out, as they need the vehicle inventory files and a depreciation model; and the PUMD files for 1980--81 carry no rental equivalence, so all three profiles are computed on the common CU-years of 1984--2003. The figure replicates (19{,}953 male-head CU-years). Adding services from durables leaves the profiles close to the nondurable ones: the mean rises a little less (0.34 against 0.37 by experience 38) and the variance is about the same level and shape (average 0.171 against 0.164), as he finds. Total expenditure differs: its mean rises least, 0.21 by experience 38 (his about 0.11 against 0.25 for nondurables), and its variance is higher at every age, about 0.19--0.26 against 0.14--0.20 (his 0.17--0.24 against 0.11--0.19). His text says total expenditure ``generates a steeper rise in mean consumption''; his own panel (a), like ours, shows a flatter one.
+
+\textbf{Equivalence scales (Figure 15).} Consumption per household (raw) and per equivalent adult under the Deaton--Paxson, Slesnick--Ulker, OECD, OECD-modified (the baseline) and square-root scales. As he finds, both the mean and the variance profiles are sensitive to the scale: per-household consumption rises most and is the most dispersed from mid-career on, and the scales that discount children least (Deaton--Paxson, OECD) give the flattest mean profiles.
+\section{Deviations from the paper}
+
+\begin{itemize}
+ \item \textbf{CEX earner screens cannot be evaluated for 1984--88.} The one-primary-earner and minimum-wage screens need member-level earnings, which BLS PUMD does not provide for 1984--89 (K2012, via the Krueger-Perri data built from the earlier NBER extracts, had them for all years). CU-years assigned to 1984--88 therefore pass those two screens unevaluated (1989 is evaluable because its final interviews are in the 1990Q1 files), so those years are slightly more permissively sampled than the rest.
+ \item \textbf{The consumption--wage covariance uses fewer survey years.} The covariance of log consumption with the head's log wage needs the head's earnings, which are missing for 1984--88 for the same reason, so the $COV[\log w,\log c]$ cells use 12{,}690 of the 20{,}009 CEX observations. The other CEX moments use the full sample.
+ \item \textbf{CEX reporter restriction.} K2012 does not list the complete-income-reporter restriction in his Table 3 (it is inherited from the Krueger-Perri data), so its place in his selection chain is uncertain. With it our sample is 8\% below his count, without it 3\% below.
+ \item \textbf{PSID weeks unemployed (Figure 8 only).} K2012 defines weeks unemployed as the weeks of work missed because of unemployment or temporary layoff. The PSID question changes across waves, and we combine the head's answers as follows. In 1970--75 the question counts weeks lost to unemployment \emph{or strikes}, which cannot be separated. In 1976--2001 it is asked separately of heads working now, not working now, and (from 1985) last working before the previous year, and the branches are added. From 1994 answers come in days, weeks or months; we convert days of work missed at 5 per week and months at $52/12$ weeks. In 2003--05 time unemployed (in days, at 7 per week) and work missed through temporary layoff (at 5 per week) are asked separately and added. ``Don't know'' and ``not ascertained'' answers are dropped, and weeks are capped at 52. The extensive margin is $\bar h=(52-\text{weeks unemployed})/52$ and the intensive margin is annual hours$/(52-\text{weeks unemployed})$.
+ \item \textbf{Joint estimation of $(\beta, E[\varphi^{pow}])$ in place of K2012's nested calibrations.} K2012 root-finds $\beta$ to the p75-wealth target and $E[\varphi]$ to aggregate hours inside every evaluation of the objective; we estimate both jointly with the other parameters, approximating the wealth constraint by a $\times100$ weight on that moment. The estimates are insensitive to that weight: raising it to $\times1000$ changes every parameter only in the second or third decimal.
+ \item \textbf{Units of the work-disutility scale.} Our $E[\varphi^{pow}]$ is not on the same scale as K2012's $E[\varphi]$. Converting his published $E[\varphi]=66.4$ (Table 2 column 1) through his \texttt{SetParameters.f90} transform gives 0.69, which yields almost no hours in our model; at his Table-2 column-1 point the value consistent with the hours target is 15.5. Only the location of the $\varphi$ distribution is affected; its CV and all other parameters are directly comparable.
+ \item \textbf{The model p75-wealth statistic.} K2012 computes the 75th wealth percentile from 50{,}000 simulated households whose asset positions are continuous; our quantile comes from the model distribution on the asset grid, where it is a step function of the parameters. The 501-point cubic grid keeps the step width to $\approx 0.09$ wage units at the target, and the heavy weight on the moment holds it there.
+ \item \textbf{Measurement error: $\sigma^2_{\varepsilon,y}$ is not estimated.} In the second-moment estimations K2012 estimates classical measurement error in consumption, hours and earnings, with the error variances entering the moment conditions additively: the variance of log consumption targets data$-\sigma^2_{\varepsilon,c}$, and the variance of log hours targets data$-\sigma^2_{\varepsilon,h}$, which also shifts the wage--hours covariance by $+\sigma^2_{\varepsilon,h}$ because hours error enters the constructed hourly wage with a negative sign. We implement exactly this, written as model$+\sigma^2$ against the raw data moments so the data vector and its bootstrap covariance are fixed. We omit $\sigma^2_{\varepsilon,y}$: in K2012's own moment code (\texttt{MomentConditions.f90}) the earnings error enters no targeted moment, so it is not identified (his estimates of it have intervals up to 62).
+ \item \textbf{Confidence intervals.} Our tables report 90\% intervals from the estimation command; K2012 reports 95\% bootstrap intervals.
+\end{itemize}
+
+\section{Estimation results: Table 1}
+\label{sec:results}
+
+Table~\ref{tab:Kaplan2012_table1} reports the three estimations of the benchmark model. All use diagonal weights $1/\widehat{\text{Var}}(\text{moment})$ from the bootstrap, as in K2012's footnote 22.
+
+\textbf{Column 1 (first moments).} The targets are 72 moments: the 36 mean-log-hours cells (conditional on working), the 35 consumption-slope cells (mean log consumption differenced from the first experience cell), and the p75-wealth target. The fit matches the paper's: $J=68.9$ against $\chi^2(66)$, $p=0.38$, against K2012's $p=0.45$. The model holds the wealth target (p75 of 3.84 against 3.69 in the data, within one data standard deviation) and matches the hours level, and its one visible imperfection is a consumption slope ending at 0.44 against 0.36 in the data. On parameters, $\sigma$ and $\underline{a}$ fall inside K2012's (wide) intervals; $\gamma$ sits just below his interval and $CV[\varphi]$ below his (very wide) one, differences we attribute to the joint treatment of $(\beta, E[\varphi^{pow}])$. The objective has several local optima, and is very sensitive to the starting $\beta$ because wealth is close to exponential in $\beta$ around $\beta R = 1$. The reported estimates are the best of a multistart: the optimum reached from K2012's published point beats the one reached from his starting values (weighted objective 112.9 against 167.1).
+
+\textbf{Column 2 (borrowing limit fixed at zero).} The estimation reproduces his falsification: $J=266.4$ against $\chi^2(67)$, $p=0.00$ (his $0.00$). It fails on the margins the paper describes: the consumption slope is far too steep (ending at 0.49 against 0.36) and the mean-hours profile is flat (7.68 to 7.69) where the data rise (7.60 to 7.68). Borrowing by the young is what lets the model reconcile steep wage growth with moderate consumption growth.
+
+\textbf{Column 3 (adding variances).} The targets add the 36-cell profiles of the variance of log consumption (CEX) and of log hours conditional on working (PSID), 144 moments, with $\sigma^2_{\varepsilon,c}$ and $\sigma^2_{\varepsilon,h}$ estimated. The model is rejected, $J = 296.8$ against $\chi^2(136)$, $p = 0.00$, as in the paper, and for the paper's reason. The estimated error variances close the levels of the variance profiles (model-plus-$\sigma^2$ averages 0.160 against 0.163 in the data for log consumption, 0.075 against 0.077 for log hours), so what the test rejects is their shape. The hours-variance block contributes 146 to $J$ and the consumption-variance block 73, against 64 from the hours means, 13 from the consumption slope and under 1 from the wealth target (p75 of 3.49 against 3.69). The model's hours variance is too flat over the life cycle (K2012's Figure 2 point, visible in Figure~\ref{fig:Kaplan2012_fig2}). On parameters, the pattern is as in column 1: $\gamma$ below his interval, $\sigma$ above his point, and $CV[\varphi]$ small and weakly identified, with an interval including zero (his is widest in this column too). Our error variances are larger than his (0.086 and 0.065 against 0.05 and 0.03): at our estimates the model generates less dispersion of its own, so more of the observed variance is attributed to measurement error.
+
+Figures \ref{fig:Kaplan2012_fig1} and \ref{fig:Kaplan2012_fig2} reproduce K2012's Figures 1 and 2 (mean log consumption, normalized to zero at experience 3, and mean log hours relative to the 5200-hour endowment; then the variances of log consumption and log hours), with the model at the column-1 estimates. As in the paper, the means are fit well while the model understates the level and life-cycle growth of the hours variance, the point that motivates his Table 2 extension.
+
+\begin{table}[htp]
+\begin{center}
+\includegraphics[width=105mm]{./OriginalTablesFigures/Kaplan2012_Table1.png}
+\end{center}
+\begin{center}
+{\footnotesize
+\input{../SavedOutput/LatexInputs/Kaplan2012_Table1.tex}}
+\end{center}
+\caption{Parameter estimates, benchmark model (K2012 Table 1). Original (top) and replication (bottom). Columns: (1) first moments; (2) first moments with the borrowing limit fixed at zero; (3) first and second moments, with measurement error. 90\% confidence intervals in parentheses (K2012: 95\%); $\underline{a}$ in average-annualized-wage units. K2012 calibrates $\beta$ and $E[\varphi]$; we estimate them jointly, and $E[\varphi^{pow}]$ is not on his scale (see the deviations list). $\sigma^2_{\varepsilon,y}$ is not estimated here. The p75-wealth target, his calibration target for $\beta$, is a targeted moment here.}
+\label{tab:Kaplan2012_table1}
+\end{table}
+
+\section{Estimation results: Table 2}
+\label{sec:resultst2}
+
+Table 2 of K2012 re-estimates the model with the time-endowment shocks $\bar h$ in a $2\times2$ design. In columns 1 and 3, $\chi$ is estimated and $\rho_{\varphi,\bar\pi}=0$; in columns 2 and 4 (``lazy types''), $\chi=0$ and $\rho_{\varphi,\bar\pi}$ is estimated. Columns 1 and 2 use the 144 targets of Table 1 column 3. Columns 3 and 4 add the 36-cell life-cycle profiles of three covariances: log wage with log hours (PSID), and log consumption with log wage and with log hours (CEX), for 252 targets in all. Every column estimates nine parameters, so the $J$-statistics have 135 and 243 degrees of freedom. Table~\ref{tab:Kaplan2012_table2} reports the results.
+
+\textbf{Columns 1 and 2 (variances).} The time-endowment shocks do what K2012 introduces them for. Against Table 1 column 3, the hours-variance block of the $J$-statistic falls from 146 to about 50 in both columns, and the total from 297 to 197--198. Unlike in the paper, though, neither column passes the overidentification test: $J=196.8$, $p=0.0004$ in column 1 and $J=197.9$, $p=0.0003$ in column 2, against K2012's $p=0.28$ and $0.26$. The two variants also end up at almost the same point. In column 1, $\chi=-0.04$ with an interval that contains zero, against his $-0.36$; in column 2, $\rho_{\varphi,\bar\pi}=-0.05$, again with an interval that contains zero, against his $0.74$. So the improvement over Table 1 comes from the shocks themselves, not from the extra channel either variant adds. Risk aversion stays at $\gamma\approx1.3$, against his 2.33 and 2.47.
+
+Because K2012 passes where we reject, we re-estimated column 1 from his published point ($\gamma=2.33$, $\sigma=2.10$, $CV[\varphi]=0.21$, $\underline a=-0.22$, $\chi=-0.36$), first redoing his nested calibration of $(\beta, E[\varphi^{pow}])$ there. That calibration cannot reach his wealth target: $\beta$ reaches its upper bound of 1 with the 75th-percentile wealth target still unmet, whereas his own code delivers the target with $\beta=0.989$. At high risk aversion our implementation accumulates less wealth than his at the same parameters. From that start the estimation moves back to low risk aversion, ending at $\gamma=1.49$, $\chi=-0.22$, $\beta=0.996$, with $J=200.8$. That is statistically the same fit as our estimate, and worse on the full weighted objective (591 against 222) because it gives up the wealth target. The low-$\gamma$ point is therefore the optimum of our objective, and the difference in $p$-values from K2012 is a difference between the two implementations, centred on wealth accumulation at high $\gamma$.
+
+\textbf{Columns 3 and 4 (adding covariances).} Both columns are rejected, $J=841.0$ and $822.5$ against $\chi^2(243)$, $p=0.00$, as in the paper. The rejection comes from the covariances: the consumption--hours block contributes 311 to $J$ in column 3 and 278 in column 4, and the consumption--wage block 222 and 244. The remaining blocks contribute less: the two variance blocks 90--95 (consumption) and 65--72 (hours), the hours means 58--71, the wage--hours covariance 62--67, the consumption slope 13--16 and the wealth target under 0.1. The model's consumption--hours covariance averages 0.003--0.004 against 0.017 in the data, so the model makes consumption and hours nearly uncorrelated; its consumption--wage covariance averages 0.11 against 0.086 in the data (whose cells come from a reduced CEX sample; see the deviations list). Two features of K2012's estimates replicate. First, preference heterogeneity rises sharply once the covariances are targeted: $CV[\varphi]$ goes from 0.14--0.16 in columns 1--2 to 0.61 and 0.59, as his goes from 0.21--0.23 to 0.80 and 0.77. Second, $\chi$ stays near zero in column 3 ($-0.04$; his $-0.08$, both intervals containing zero). Three features differ: $\gamma$ remains low (1.23 and 1.19 against 2.24 and 2.49); the hours measurement-error variance stays at about 0.05 where his falls to 0.00; and in column 4 $\rho_{\varphi,\bar\pi}$ is significantly negative ($-0.38$) where his is $0.24$ (his interval, $-0.26$ to $0.58$, does not exclude a negative value).
+
+\textbf{Fit figures.} Figures~\ref{fig:Kaplan2012_fig5} and~\ref{fig:Kaplan2012_fig6} reproduce K2012's Figures 5 and 6: the means and variances of log consumption and log hours for the model without time-endowment shocks (Table 1 column 3) and the two variance-only Table-2 columns. As in the paper, the shocks barely change the means, and they are what lets the model match the high variance of log hours early in the life cycle and its fall over the first ten years.
+
+Figure~\ref{fig:Kaplan2012_fig7} reproduces his Figure 7, the three covariances, for column 1 (covariances untargeted) and column 3 (targeted). Column 3 matches the paper's description: a negative, roughly flat wage--hours covariance and a rising consumption--wage covariance that overshoots the data. In column 1 the consumption--wage covariance already overshoots in the same way, as in the paper. The wage--hours covariance in column 1 is less negative than the data, where K2012's is more negative, so targeting the covariances moves it the other way from the paper. The main difference is consumption--hours: K2012's column-1 model makes it negative and targeting lifts it onto the data, while ours is close to zero in both columns, about a fifth of the data's average level.
+
+Figure~\ref{fig:Kaplan2012_fig8} reproduces his Figure 8, which splits hours into an extensive margin, $\bar h$, the share of the year's 52 weeks not lost to unemployment, and an intensive margin, $h$, usual weekly hours over the weeks not unemployed. These moments are not targeted. The data come from PSID weeks unemployed (see the deviations list), residualised like every other PSID profile, and are close to his: the variance of log $\bar h$ falls from about 0.026 to about 0.01 (his from about 0.038 to below 0.01), the variance of log usual hours runs from 0.09 down to 0.05--0.06 and back up to 0.07 (his 0.08, 0.055--0.065, 0.078), and their covariance is about zero at every age (as is his). On the extensive margin the model matches the data in both variants, as in the paper, and the model's covariance of the two margins is positive and falling with age while the data's is zero, again as in his figure. The difference is the variance of log usual hours: ours is 0.01--0.02 against 0.05--0.09 in the data, where his model is close to the data. The model lines are the model's own variances, without measurement error, and our estimates put the hours measurement-error variance at about 0.05 (his columns 3--4 put it at 0.00), so in our estimates most of the cross-sectional dispersion in usual hours is attributed to measurement error.
+
+Figure~\ref{fig:Kaplan2012_fig9} reproduces his Figure 9, the wealth distribution by age, also untargeted. The model lines have the same shapes as his. The share of households with zero or negative wealth overshoots the data early in the life cycle (ours peaks at 0.36, his at 0.55) and then falls below it; the variance of log wealth falls with age, below the data; the covariance of log wealth with log wages rises from about 0.07 to 0.3; and the covariance with log hours is negative where the data's is positive. The model wealth Gini is not reported (see the figure note).
+
+\begin{table}[htp]
+\begin{center}
+\includegraphics[width=95mm]{./OriginalTablesFigures/Kaplan2012_Table2.png}
+\end{center}
+\begin{center}
+{\scriptsize
+\input{../SavedOutput/LatexInputs/Kaplan2012_Table2.tex}}
+\end{center}
+\caption{Parameter estimates with shocks to the time endowment (K2012 Table 2). Original (top) and replication (bottom). Columns: (1) $\chi$ estimated and (2) lazy types, first and second moments; (3) and (4) the same with the three covariances added. Conventions as in Table~\ref{tab:Kaplan2012_table1}.}
+\label{tab:Kaplan2012_table2}
+\end{table}
+
+\section{Estimation results with cohort effects: Tables 5 and 6}
+\label{sec:resultscohort}
+
+K2012's Appendix I repeats the seven estimations of Tables 1 and 2 with cohort effects, rather than year effects, in the first and second moments; Tables 5 and 6 are the counterparts of Tables 1 and 2. We build the cohort-effects targets as in his Appendix C.3 and our Figure 13: the first-stage regression has education$\times$cohort dummies (cohort = year minus potential experience) in place of education$\times$year, and the residual variances and covariances weight each cohort equally within an experience cell. CEX consumption and the head's earnings are deflated by the CPI first, since cohort dummies, unlike year dummies, do not absorb inflation (PSID variables are already real). The samples, the initial wealth distribution, the $p75$-wealth target, the weighting (diagonal, from a bootstrap with the same design and draws as before) and the starting points are those of the year-effects estimations (Table 6 columns 3 and 4 start from its columns 1 and 2, as in Table 2), so the two sets of tables differ only through the cohort treatment of the targeted moments. Kaplan's Table 5 caption places the boundary estimate $\underline a=-10.0$ in column 2; it is in column 1, column 2 being the estimation with the borrowing limit fixed at zero.
+
+\textbf{Table 5.} The targets that change are the consumption means: with cohort effects the mean log consumption profile is much flatter, its slope relative to experience 3 averaging 0.07 over the life cycle against 0.24 with year effects (our Figure 13 shows the same flattening, stronger than in his data, where cohort effects take the rise by experience 38 from about 0.25 to 0.15). The variances and covariances move by less than 10\%. Columns 2 and 3 are rejected, as in the paper: column 2 ($J=1515$ against $\chi^2(67)$), where without borrowing the model's consumption slope averages 0.30 against the data's 0.07, and column 3 ($J=831$ against $\chi^2(136)$), where the consumption slope contributes 449 of $J$ (model 0.19 against 0.07) and the two variance blocks 138 and 165. Unlike the paper, column 1 is rejected too ($J=268$ against $\chi^2(66)$, his $p=0.45$): the model cannot make consumption as flat as the cohort-effects data (model slope 0.12 against 0.07; 149 of $J$), and the hours means contribute 117. This is not a local optimum of the run from our Table 1 estimates: re-estimating from his Table 5 column 1 point ($\gamma=2.01$, $\sigma=2.67$, $CV[\varphi]=1.56$, borrowing limit just inside the grid end of $-10$ wages) ends at a weighted objective of 1119 against 530, with $J=403$; its consumption slope is steeper still (0.15), and it gives up part of the $p75$-wealth target (3.08 against 3.69). The table reports the better of the two. The estimated borrowing limit in column 1 is $-7.2$ average annualized wages with a confidence interval spanning the whole grid, the same flat direction as his boundary estimate of $-10.0$ (our asset grid also ends at $-10$ wages): with a limit that loose nobody borrows up to it, so the objective does not depend on it. Our estimates of $\gamma$ (1.12--1.21) are lower than his (2.01--2.73), as they are in Table 1, and $CV[\varphi]$ lower (0.25--0.68 against 1.16--1.56).
+
+\textbf{Table 6.} All four columns are rejected. His columns 3 and 4 are rejected too, while his columns 1 and 2 are borderline ($p=0.02$ and $0.08$). Columns 1 and 2 ($J=924$ and $979$ against $\chi^2(135)$) fail on the consumption slope, which contributes 680 and 709 of $J$ (model 0.22 against the data's 0.07); the variance blocks fit about as well as in Table 2 (hours variances 54 and 50). In columns 3 and 4 ($J=1447$ and $1511$ against $\chi^2(243)$) the consumption slope still contributes 442 and 522, and the consumption covariances add about 285--295 (with wages) and 245--255 (with hours). As in his table, adding the covariances raises $CV[\varphi]$ (0.25 to 0.63 and 0.16 to 0.43; his 0.29 to 0.77 and 0.34 to 0.76) and $\sigma$. Columns 3 and 4 start from the year-effects Table 2 columns 3 and 4 rather than from columns 1 and 2: started from column 1, column 3 stopped within a few steps of its start (estimates unchanged to four digits, $J=1686$), whereas from the Table 2 point it moves to the estimates shown. In column 3, $\chi$ is 0.10 against his $-0.07$; both intervals include zero.
+
+Column 4 is estimated subject to $\rho_{\varphi,\bar\pi}\geq 0$ (the table's footnote; his box, and ours elsewhere, is $[-1,2]$). Unrestricted, column 4 puts the correlation at $\rho_{\varphi,\bar\pi}=-0.60$ (interval $-0.75$ to $-0.45$; his estimate is 0.04), the opposite sign to his lazy-types mechanism: high-disutility types would be less, not more, exposed to time-endowment shocks. The unrestricted estimates are otherwise $\gamma=1.21$, $\sigma=2.95$, $CV[\varphi]=0.62$ and a borrowing limit of $-0.99$ wages, with $J=1383$. The negative correlation improves the fit by 127 in $J$, most of it in the consumption slope (449 against 522) and the hours means (106 against 172), but the column is rejected either way. With the restriction, $\rho_{\varphi,\bar\pi}$ settles at 0.01, essentially his 0.04; its reported interval crosses zero because it is a symmetric interval around an estimate next to the bound. As in Tables 1, 2 and 5, our $\gamma$ is lower than his (1.22--1.38 against 2.98--3.95).
+
+\begin{table}[htp]
+\begin{center}
+\includegraphics[width=95mm]{./OriginalTablesFigures/Kaplan2012_Table5.png}
+\end{center}
+\begin{center}
+{\scriptsize
+\input{../SavedOutput/LatexInputs/Kaplan2012_Table5.tex}}
+\end{center}
+\caption{Parameter estimates with cohort effects (K2012 Table 5). Original (top) and replication (bottom). Columns as in Table 1: (1) first moments, (2) first moments with the borrowing limit fixed at zero, (3) first and second moments.}
+\label{tab:Kaplan2012_table5}
+\end{table}
+
+\begin{table}[htp]
+\begin{center}
+\includegraphics[width=80mm]{./OriginalTablesFigures/Kaplan2012_Table6.png}
+\end{center}
+\begin{center}
+{\scriptsize
+\input{../SavedOutput/LatexInputs/Kaplan2012_Table6.tex}}
+\end{center}
+\caption{Parameter estimates with cohort effects and shocks to the time endowment (K2012 Table 6). Original (top) and replication (bottom). Columns as in Table 2: (1) $\chi$ estimated and (2) lazy types, first and second moments; (3) and (4) the same with the three covariances added.}
+\label{tab:Kaplan2012_table6}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{Kaplan2012}
+
+
+% =========================================================================
+% Figure comparisons: original from paper (top) vs replication (bottom).
+% Replication figures are produced by Kaplan2012_Figures.m (Figures 1-2) and
+% Kaplan2012_FiguresTable2.m (Figures 5-9) into ../SavedOutput/Graphs/.
+% =========================================================================
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=140mm]{./OriginalTablesFigures/Kaplan2012_Figure1.png}
+\end{center}
+\begin{center}
+\includegraphics[width=140mm]{../SavedOutput/Graphs/Kaplan2012_Fig1.png}
+\end{center}
+\caption{First moments (K2012 Figure 1): (a) mean log consumption, (b) mean log hours. Original (top) and replication (bottom). Replication: data (thick dashed) with 95\% bootstrap bands (dotted), and the model at the Table 1 column 1 estimates (solid).}
+\label{fig:Kaplan2012_fig1}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=140mm]{./OriginalTablesFigures/Kaplan2012_Figure2.png}
+\end{center}
+\begin{center}
+\includegraphics[width=140mm]{../SavedOutput/Graphs/Kaplan2012_Fig2.png}
+\end{center}
+\caption{Second moments (K2012 Figure 2): (a) variance of log consumption, (b) variance of log hours. Original (top) and replication (bottom). Replication: data with 95\% bootstrap bands, and the model at the Table 1 column 1 estimates (solid), which do not target these moments.}
+\label{fig:Kaplan2012_fig2}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=72mm]{./OriginalTablesFigures/Kaplan2012_Figure3.png}
+\end{center}
+\begin{center}
+\includegraphics[width=72mm]{../SavedOutput/Graphs/Kaplan2012_Fig3.png}
+\end{center}
+\caption{Features of the hours distribution over the life cycle, CPS (K2012 Figure 3): (a) variance of log annual hours by subgroup, (b) within/between-group decomposition, (c) effect of compositional bias on the within-group variance (cumulative changes from age 22), (d) variance of log annual hours against log weeks per year and log usual hours per week, (e) correlation of log weeks per year and log hours per week, (f) 90--50 and 50--10 ratios of annual hours. Original (top) and replication (bottom).}
+\label{fig:Kaplan2012_fig3}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=130mm]{./OriginalTablesFigures/Kaplan2012_Figure4.png}
+\end{center}
+\begin{center}
+\includegraphics[width=130mm]{../SavedOutput/Graphs/Kaplan2012_Fig4.png}
+\end{center}
+\caption{Weeks unemployed during the year, PSID (K2012 Figure 4): (a) fraction of heads with at least one week unemployed, (b) mean and standard deviation of weeks unemployed among them, by experience. Original (top) and replication (bottom).}
+\label{fig:Kaplan2012_fig4}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=140mm]{./OriginalTablesFigures/Kaplan2012_Figure5.png}
+\end{center}
+\begin{center}
+\includegraphics[width=140mm]{../SavedOutput/Graphs/Kaplan2012_Fig5.png}
+\end{center}
+\caption{Means with time-endowment shocks (K2012 Figure 5): (a) mean log consumption, (b) mean log hours. Original (top) and replication (bottom). Replication: data (thick dashed) with 95\% bootstrap bands (dotted); the model without the shocks (Table 1 column 3, solid), with the shocks and $\chi$ estimated (Table 2 column 1, dash-dot) and with lazy types (Table 2 column 2, dashed). All three target means and variances.}
+\label{fig:Kaplan2012_fig5}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=140mm]{./OriginalTablesFigures/Kaplan2012_Figure6.png}
+\end{center}
+\begin{center}
+\includegraphics[width=140mm]{../SavedOutput/Graphs/Kaplan2012_Fig6.png}
+\end{center}
+\caption{Variances with time-endowment shocks (K2012 Figure 6): (a) variance of log consumption, (b) variance of log hours. Original (top) and replication (bottom); lines as in Figure~\ref{fig:Kaplan2012_fig5}. The model variances include the estimated measurement-error variances, as in the estimation.}
+\label{fig:Kaplan2012_fig6}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=120mm]{./OriginalTablesFigures/Kaplan2012_Figure7.png}
+\end{center}
+\begin{center}
+\includegraphics[width=120mm]{../SavedOutput/Graphs/Kaplan2012_Fig7.png}
+\end{center}
+\caption{Covariances, $\chi$ estimated (K2012 Figure 7): (a) log wages and log hours, (b) log consumption and log hours, (c) log wages and log consumption. Original (top) and replication (bottom). Replication: data with 95\% bootstrap bands; Table 2 column 1, matching means and variances (solid), and column 3, matching covariances too (dash-dot).}
+\label{fig:Kaplan2012_fig7}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=76mm]{./OriginalTablesFigures/Kaplan2012_Figure8.png}
+\end{center}
+\begin{center}
+\includegraphics[width=76mm]{../SavedOutput/Graphs/Kaplan2012_Fig8.png}
+\end{center}
+\caption{Intensive and extensive margins (K2012 Figure 8): variance of log $\bar h$ (weeks not unemployed, as a share of 52), variance of log $h$ (usual weekly hours), and their covariance. Panels (a)--(c): $\chi$ estimated, matching means and variances (Table 2 column 1, solid) and covariances too (column 3, dash-dot). Panels (d)--(f): lazy types (columns 2 and 4). Original (top) and replication (bottom). Replication: PSID data (thick dashed) with 95\% bootstrap bands (dotted). None of these moments is targeted. The model lines exclude measurement error.}
+\label{fig:Kaplan2012_fig8}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=70mm]{./OriginalTablesFigures/Kaplan2012_Figure9.png}
+\end{center}
+\begin{center}
+\includegraphics[width=70mm]{../SavedOutput/Graphs/Kaplan2012_Fig9.png}
+\end{center}
+\caption{Wealth distribution with time-endowment shocks (K2012 Figure 9): (a) fraction with negative or zero assets, (b) variance of log wealth for wealth $>0$, (c) covariance of log wealth with log wages, (d) covariance of log wealth with log hours, (e) Gini coefficient of wealth. Original (top) and replication (bottom). Replication: data (thick dashed) with 95\% bootstrap bands (dotted), Table 2 column 1 (dash-dot) and column 2 (dashed). None of these moments is targeted. Note: panel (e) has no model line. The model Gini is NaN at every age: the VFI Toolkit's Gini is undefined when some values are negative, and the model has households with negative assets at every age. The data Gini (like K2012's) includes negative net worth, which is why it can exceed 1.}
+\label{fig:Kaplan2012_fig9}
+\end{figure}
+
+\begin{table}[htp]
+\begin{center}
+\includegraphics[width=120mm]{./OriginalTablesFigures/Kaplan2012_Table3.png}
+\end{center}
+\begin{center}
+{\footnotesize
+\input{../SavedOutput/LatexInputs/Kaplan2012_Table3.tex}}
+\end{center}
+\caption{Number of observations lost at each stage of the selection process (K2012 Table 3). Original (top) and replication (bottom). Losses in parentheses. Our PSID extract has one row per person per wave, so the first rows are larger than his; unique households are counted as distinct individuals, as in his text. Our CEX column counts interviews down to the consumer units with four interviews and consumer units after that, applies the criteria in a different order from his, and has three extra rows; see the text.}
+\label{tab:Kaplan2012_table3}
+\end{table}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=110mm]{./OriginalTablesFigures/Kaplan2012_Figure10.png}
+\end{center}
+\begin{center}
+\includegraphics[width=110mm]{../SavedOutput/Graphs/Kaplan2012_Fig10.png}
+\end{center}
+\caption{Wage and hours distribution in the CEX and the PSID (K2012 Figure 10): (a) variance of log wages, (b) variance of log hours, (c) covariance of log wages and log hours, residuals by experience; PSID dashed, CEX solid. Original (top) and replication (bottom). Our CEX wage moments use the survey years with member earnings (all but 1984--88).}
+\label{fig:Kaplan2012_fig10}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=74mm]{./OriginalTablesFigures/Kaplan2012_Figure11a.png}\hspace{2mm}\includegraphics[width=74mm]{./OriginalTablesFigures/Kaplan2012_Figure11b.png}
+\end{center}
+\begin{center}
+\includegraphics[width=125mm]{../SavedOutput/Graphs/Kaplan2012_Fig11.png}
+\end{center}
+\caption{Sensitivity of the life-cycle profiles to the selection of single-earner households (K2012 Figure 11): single-earner (baseline, dashed), two-earner (solid) and full (dotted) samples. Original (top, panels (a)--(f) and (g)--(i)) and replication (bottom).}
+\label{fig:Kaplan2012_fig11}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=74mm]{./OriginalTablesFigures/Kaplan2012_Figure12a.png}\hspace{2mm}\includegraphics[width=74mm]{./OriginalTablesFigures/Kaplan2012_Figure12b.png}
+\end{center}
+\begin{center}
+\includegraphics[width=125mm]{../SavedOutput/Graphs/Kaplan2012_Fig12.png}
+\end{center}
+\caption{Sensitivity of the life-cycle profiles to the definition of the life cycle (K2012 Figure 12): potential experience (dashed) and age minus 19 (solid), same sample. Original (top) and replication (bottom).}
+\label{fig:Kaplan2012_fig12}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=74mm]{./OriginalTablesFigures/Kaplan2012_Figure13a.png}\hspace{2mm}\includegraphics[width=74mm]{./OriginalTablesFigures/Kaplan2012_Figure13b.png}
+\end{center}
+\begin{center}
+\includegraphics[width=125mm]{../SavedOutput/Graphs/Kaplan2012_Fig13.png}
+\end{center}
+\caption{Sensitivity of the life-cycle profiles to the normalization for year and cohort effects (K2012 Figure 13): time effects (dashed), cohort effects (solid) and raw averages (dotted). Original (top) and replication (bottom).}
+\label{fig:Kaplan2012_fig13}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=125mm]{./OriginalTablesFigures/Kaplan2012_Figure14.png}
+\end{center}
+\begin{center}
+\includegraphics[width=125mm]{../SavedOutput/Graphs/Kaplan2012_Fig14.png}
+\end{center}
+\caption{Sensitivity of the consumption profiles to the consumption definition (K2012 Figure 14): (a) mean and (b) variance of log consumption for nondurables, nondurables plus services from durables, and total expenditure, on the common CU-years 1984--2003. Original (top) and replication (bottom).}
+\label{fig:Kaplan2012_fig14}
+\end{figure}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=125mm]{./OriginalTablesFigures/Kaplan2012_Figure15.png}
+\end{center}
+\begin{center}
+\includegraphics[width=125mm]{../SavedOutput/Graphs/Kaplan2012_Fig15.png}
+\end{center}
+\caption{Sensitivity of the consumption profiles to the equivalence scale (K2012 Figure 15): (a) mean and (b) variance of log consumption, per household (raw) and per equivalent adult under five scales. Original (top) and replication (bottom).}
+\label{fig:Kaplan2012_fig15}
+\end{figure}
+
+\begin{table}[htp]
+\begin{center}
+\includegraphics[width=130mm]{./OriginalTablesFigures/Kaplan2012_Table4.png}
+\end{center}
+\begin{center}
+{\small
+\input{../SavedOutput/LatexInputs/Kaplan2012_Table4.tex}}
+\end{center}
+\caption{Wage process parameter estimates (K2012 Table 4). Original (top) and replication (bottom). 90\% bootstrap confidence intervals in parentheses (K2012: 95\%). $\upsilon_\varepsilon$ is the average transitory variance over experience 3--38 (columns 1--2) or over the survey years (columns 3--4), and in columns 3--4 $\upsilon_\eta$ is likewise an average over survey years. K2012's $\upsilon_\rho$ is the persistent-shock variance, $\upsilon_\eta$ here.}
+\label{tab:Kaplan2012_table4}
+\end{table}
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=108mm]{./OriginalTablesFigures/Kaplan2012_Figure16.png}
+\end{center}
+\begin{center}
+\includegraphics[width=108mm]{../SavedOutput/Graphs/Kaplan2012_Fig16.png}
+\end{center}
+\caption{Fit of the estimated wage process, year effects (K2012 Figure 16): (a) variance of log wages by experience, (b) average autocovariance function by lag, (c) estimated experience effects in the transitory variance, (d) decomposition of the variance of log wages into the fixed effect, the persistent component and the transitory component. Original (top) and replication (bottom).}
+\label{fig:Kaplan2012_fig16}
+\end{figure}
+
+
+\appendix
+\renewcommand{\thefigure}{A.\arabic{figure}}
+\setcounter{figure}{0}
+
+\section{The nested calibration of $\beta$ and $E[\varphi]$: an identification check}
+\label{app:multicollinearity}
+
+K2012 calibrates $\beta$ and $E[\varphi]$ inside every evaluation of the outer objective, by nested one-dimensional root-finds (his \verb|MomentConditions.f90| L142--159): a secant iteration on $\beta$ targets the 75th percentile of assets at the last working age (\verb|targetP75K| $=3.52$, in average-annualized-wage units; \verb|rtsecBetaKY|), and inside each $\beta$ trial a second secant iteration on the location of the work-disutility distribution targets aggregate hours of 0.44 (\verb|rtsecAggHours| inside \verb|FnBetaKY.f90|). Each outer evaluation therefore costs (number of $\beta$ iterations) $\times$ (number of $E[\varphi]$ iterations) model solves.
+
+Nesting works best when each target responds mainly to its own parameter. To measure whether they do, \verb|Kaplan2012_CheckMulticollinearityClaim.m| solves the model on one-dimensional grids over $\beta$ (holding $E[\varphi]$ fixed) and over a proportional scaling of the $\varphi$ distribution (holding its CV fixed), and computes at each point the means-only moment vector (K2012's 71 first-moment targets), the p75-wealth target, and aggregate hours. Central finite differences give the response of every moment to each parameter. The check is evaluated at the Table 1 column 1 estimates. The results:
+
+\begin{center}
+\input{../SavedOutput/LatexInputs/Kaplan2012_MulticollinearityCheck.tex}
+\end{center}
+
+The wealth row of the elasticity matrix is as the nested design assumes: $\beta$ moves the p75-wealth target strongly (elasticity $\approx 33$) and the $E[\varphi]$ scale barely touches it (the diagonal dominates by a factor of $\approx 140$). The hours row is the opposite: aggregate hours respond to $\beta$ (elasticity $\approx 2.5$) an order of magnitude more strongly than to the $E[\varphi]$ scale ($\approx -0.26$; dominance $0.10$). At the estimated point households hold substantial wealth, so the wealth effect of patience on labor supply is large, while the hours response to a proportional shift of the work-disutility distribution is modest (Frisch elasticity $1/\sigma \approx 0.33$ at $\hat\sigma \approx 3$). Figure~\ref{fig:Kaplan2012_mcc} shows the four response curves. The correlation of $0.58$ between the moment responses $d m/d\beta$ and $d m/d E[\varphi]$ shows that the two parameters remain distinguishable in a joint estimation.
+
+\textbf{Implication.} K2012's construction root-finds $E[\varphi]$ to the hours target inside every $\beta$ trial. At the estimated point that inner equation is moved mainly by the outer variable: each $\beta$ step displaces hours through the wealth effect, and the inner root-find must undo it with a comparatively weak instrument. The construction still converges, but nothing about the problem favors nesting over estimating $(\beta, E[\varphi^{pow}])$ jointly with the other parameters, which is what we do.
+
+\textbf{Caveats.} (i) The elasticities are local to the Table 1 column 1 estimates; at K2012's own starting region the hours row is $E[\varphi]$-dominated and the nested design is natural. (ii) The model-side mean-of-log profiles are proxied by log-of-mean in this diagnostic (the estimation itself uses exact $E[\log]$ statistics); the gap is near-constant across ages, so the response directions are barely affected.
+
+\begin{figure}[htp]
+\begin{center}
+\includegraphics[width=140mm]{../SavedOutput/Graphs/Kaplan2012_MulticollinearityCheck.png}
+\end{center}
+\caption{Response of the two calibration targets to $\beta$ (left column) and to the $E[\varphi]$ scaling (right column), at the Table 1 column 1 estimates. Top row: 75th percentile of assets at the last working age (average-annualized-wage units), which responds to $\beta$ only. Bottom row: aggregate hours, which responds to both parameters, and more strongly to $\beta$ (the wealth effect of patience on labor supply) than to $E[\varphi]$.}
+\label{fig:Kaplan2012_mcc}
+\end{figure}
+
+
+\end{document}
