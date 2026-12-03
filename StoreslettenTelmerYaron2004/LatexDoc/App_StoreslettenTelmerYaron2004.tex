@@ -1,0 +1,150 @@
+\documentclass[11pt,fleqn]{article}
+
+\textheight=23.3cm
+\textwidth=16.5cm
+\topmargin=-15mm
+\oddsidemargin=0cm
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{xcolor}
+\bibpunct{(}{)}{;}{a}{,}{,}
+\parskip=3mm
+\parindent=5mm
+\baselineskip=17pt
+
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={Storesletten, Telmer & Yaron (2004) - Consumption and Risk Sharing over the Life Cycle},
+  pdfauthor={Robert Kirkby},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue,
+  breaklinks=true
+}
+
+\input{../SavedOutput/LatexInputs/STY2004_Numbers_Data.tex}
+\input{../SavedOutput/LatexInputs/STY2004_Numbers_Benchmark.tex}
+\input{../SavedOutput/LatexInputs/STY2004_Numbers_Fig5.tex}
+\input{../SavedOutput/LatexInputs/STY2004_Numbers_Fig6.tex}
+
+\begin{document}
+
+\title{Replication of Storesletten, Telmer \& Yaron (2004)\\ Consumption and Risk Sharing over the Life Cycle}
+\author{Robert Kirkby}
+\date{}
+\maketitle
+
+\section{Overview}
+
+This document describes a replication of \citet{StoreslettenTelmerYaron2004} (STY2004) using VFI Toolkit. The paper's results are its six figures (it has no tables). Figures 1 and 2 are data: age profiles of the cross-sectional variance of log earnings (PSID, \citealp{PSID}) and log consumption (CEX, \citealp{BLSCEX}), net of cohort effects. Figure 3 fits a parametric earnings process to the earnings profile. Figures 4--6 are model results: a life-cycle general-equilibrium economy with uninsurable earnings risk, its consumption-inequality profile, and how that profile changes with aggregate wealth, social security, and the persistence of earnings shocks. Every figure is shown below with the original on top and the replication underneath.
+
+The codes are \texttt{StoreslettenTelmerYaron2004.m} and the subcodes in \texttt{STY2004subcodes/}; hand inputs (the life table and the PSID variable names) are in \texttt{HandInputs/}.
+
+\paragraph{Summary.} The model results replicate STY2004 closely; the data results less so. In the benchmark (Figure 4) the variance of log consumption rises from about $0.23$ at age 22 to $\STYbenchvarcB$ at retirement and is flat thereafter, almost exactly STY2004's profile, and like them the model overstates the rise seen in the data. Halving wealth raises consumption inequality and social security lowers it, bringing the model's rise close to the data's, which is STY2004's main finding (Figure 5); our social-security profile drops at age 65 where theirs does not, which we attribute to the borrowing limit at age 64 (Section~\ref{sec:results}). The rise in consumption inequality increases steeply with the persistence of earnings shocks and matches the data only for $\rho$ above about $0.93$ (Figure 6; STY2004: $0.91$). The data profiles (Figures 1--3) have STY2004's shape, but reaching it takes household rather than per-member earnings and a broader consumption definition than ``nondurables'' alone, and our earnings variances are lower at young ages. Our calibrated $\beta$ is $\STYbenchbeta$, against STY2004's $0.962$.
+
+\section{Model}
+
+Agents enter at age 22, retire at 65 and are dead by 100 ($J=78$ periods of one year). Conditional survival is from the US female period life table for 1991 (SSA). Population grows at 1\%, per-capita wages at $g=1.5\%$. Preferences are CRRA with $\gamma=2$, and with growth detrending the discount factor is $\hat\beta=\beta(1+g)^{1-\gamma}$. Labor endowment of a worker of age $j$ is $\log n_j=\kappa_j+\alpha+z_j+\epsilon_j$, with $z_j=\rho z_{j-1}+\eta_j$, $z_0=0$. Agents save in capital, with a fair annuity (the survivor's premium $1/x_j$ on the return). Production is Cobb--Douglas with $\theta=0.4$, $\delta=0.109$. Working-age budget constraint:
+\[ c_j+(1+g)a'_{j+1}=a_jR/x_j+n_j(1-\tau)W, \qquad a'_{j+1}\geq -W\exp(\kappa_{j+1}+\alpha+z_j). \]
+In retirement $c_j+(1+g)a'_{j+1}=a_jR/x_j+B(\bar n_j)W$ with $a'_{j+1}\geq 0$; $\bar n$ is average lifetime labor endowment, $\bar n'=\bar n+n_j/43$ while working.
+
+The value function of an agent of age $j$ is
+\[ V_j(a,\bar n,\alpha,z,\epsilon)=\max_{c,\,a'}\ \frac{c^{1-\gamma}}{1-\gamma}+\hat\beta\, s_{j+1}\, E\big[V_{j+1}(a',\bar n',\alpha,z',\epsilon')\,\big|\,z\big], \qquad V_{J+1}=0, \]
+subject to the budget constraint and borrowing limit for its age above, where $s_{j+1}$ is the probability of surviving from age $j$ to $j+1$. While working $z'=\rho z+\eta'$ and $\epsilon'$ is drawn afresh; in retirement $z$ is frozen and $\epsilon$ plays no role. In the economies without social security ($\tau=0$, $B=0$) $\bar n$ is irrelevant and drops out of the state. Agents enter with zero assets.
+
+\paragraph{Calibration.} As in STY2004, $\beta$ is calibrated rather than taken as given: STY2004 choose it so that aggregate wealth matches the US (a wealth/income ratio of 3.1, which in their model is $K/Y=2.7$), and $\delta=0.109$ so that this $K/Y$ delivers $R=1.04$ (their footnote 6). Their value $\beta=0.962$ belongs to their model; in ours we fix $r=\theta/2.7-\delta=0.039$ and choose $\beta$ so that the capital market clears there, which is the same as $K/Y=2.7$, giving $\beta=\STYbenchbeta$. $\rho=1$, $\sigma^2_\alpha=0.2105$, $\sigma^2_\eta=0.0161$, $\sigma^2_\epsilon=0.0630$; $\alpha\in\{\pm0.459\}$ and $\epsilon\in\{\pm 0.251\}$, each equiprobable (as STY2004). $\kappa_j$ makes expected earnings by age proportional to the PSID mean-earnings profile, normalized so that average labor endowment of workers is one.
+
+\paragraph{Where the paper is ambiguous or contradicts itself.}
+\begin{itemize}
+\item The pension formula, eqn (14), is printed as $0.9\bar n$ for $\bar n\le0.3$, $0.27+0.32\bar n$ on $(0.3,2]$, $0.81+0.15\bar n$ on $(2,4.1]$, and $1.1$ above. Taken literally it jumps at $0.3$ (from $0.27$ to $0.366$). We read it as the US benefit formula it describes: marginal replacement rates $0.9$, $0.32$, $0.15$ with bend points $0.3$, $2$, $4.1$, so $0.27$ and $0.81$ are its values at the bend points, and it is flat (at $1.129$, printed $1.1$) above $4.1$.
+\item The pay-as-you-go condition is printed as $W\int B\,d\mu=WN(1-\tau)$; we use $\tau WN=W\int B\,d\mu$.
+\item The retiree budget, eqn (12), is printed without the $(1+g)$ on savings; detrending puts it there for every agent.
+\item In the social security economy we re-solve general equilibrium (in $r$ and $\tau$) with the benchmark $\beta$. STY2004 do not say; for the low-wealth economy they say prices are held fixed, which we follow.
+\item Figure 6 re-solves general equilibrium for each $\rho$, with the benchmark $\beta$, with the borrowing limit at average earnings $W$ (as the caption says), and $\kappa_j$ re-set so the expected earnings profile is unchanged. STY2004 do not say whether prices are re-solved.
+\item The rise in consumption inequality ``between age 27 and retirement'' is measured from 27 to 64 (the last working age).
+\end{itemize}
+
+\section{Computation}
+
+The persistent shock is discretized with the Fella--Gallipoli--Pan extended Rouwenhorst method (21 points, age-dependent grids, exact variances); STY2004 use 62 points and Tauchen--Hussey. The fixed effect is a second exogenous state with an identity transition, the transitory shock an iid `e' shock. Assets: 1250 points (250 below zero), cubic spacing, with grid interpolation (20 points between each pair). In the social-security economy $\bar n$ is an experience asset (\texttt{experienceassetze}) on 21 points that include the bend points of $B$; it is capped at $4.1$, which is exact as $B$ is flat above $4.1$ and $\bar n$ never falls. General equilibrium is solved with the toolkit's \texttt{HeteroAgentStationaryEqm\_Case1\_FHorz}, by shooting on $r$ (and $\tau$). The two calibrations of $\beta$ are solved the same way, as general-equilibrium problems with $\beta$ in place of a price and the calibration target as the general-equilibrium condition; as each has a single condition we use the command's one-dimensional root-finding option.
+
+\section{Data}
+
+\paragraph{Consumption (CEX).} STY2004 take their consumption line directly from \citet{DeatonPaxson1994}, whose US data are the CEX 1980--90, urban households, ``nondurable and nonmedical expenditures over the last quarter''. We rebuild it from the BLS PUMD interview files (FMLI) 1980--81 and 1984--90 (1982--83 were never released): urban consumer units, reference person aged 20--80, one observation per quarterly interview. Consumption is nondurable goods and services excluding health, housing and durables: the Krueger--Perri nondurable categories less health, plus entertainment and vehicle running costs (transportation less vehicle purchases, gasoline and public transportation). The age profile follows STY2004 Appendix A.2: log consumption demeaned within cohort-year cells, OLS of its square on age and cohort dummies, the age effects shifted so that the value at age 42 equals the age-42 mean.
+
+The consumption definition matters a great deal, the method hardly at all. With the Krueger--Perri categories alone the variance of log consumption rises by only 0.18 between ages 27 and 64, against roughly 0.3 in STY2004 (their Figure 6) and Deaton--Paxson. Applying Deaton--Paxson's exact method (5-year birth cohorts, cohort-year-quarter cells, unweighted regression of cell variances on age, cohort and quarter dummies, normalised at ages 36--40) to the same data gives the same 0.17. Adding entertainment and vehicle running costs raises the rise to 0.26 and matches STY2004's levels at ages 25 and 42; adding housing outlays as well gives a rise of 0.29 but a level at 25 well below theirs; adding durables overshoots (0.38).
+
+\paragraph{Earnings (PSID).} Waves 1969--1992, SRC sample (SEO and Latino samples excluded), overlapping 3-year panels with base years 1969--1989: STY2004 have 22 panels starting in 1968, but the head-and-wife transfer income series (V1220 in the 1970 wave) starts with income year 1969, so the 1968 panel cannot be built. Household earnings are head and wife labor income plus head-and-wife transfer income; selection requires positive earnings and growth between $1/20$ and $20$ in the panel's three years, and the same head throughout. The base-year cross-sections go through the same age-cohort decomposition.
+
+STY2004 state that earnings are divided by the number of household members. We do not: on our data, earnings per member give a variance profile that rises by 0.35 between ages 27 and 58, against about 0.6 in their Figure 1, whereas household earnings rise by 0.59. Including the SEO sample, dropping the 3-year panel requirement, or replacing cohort by year dummies does not close the gap for per-member earnings. Even with household earnings our level at age 42 (0.45) is below theirs (about 0.62).
+
+\paragraph{By education (Figure 2).} The earnings profiles by education of the head reproduce STY2004's pattern: inequality rises with age within each group, most for those without a high school degree. The consumption profiles by education are flatter than theirs: ours stay between about 0.25 and 0.5 throughout, while STY2004's high school and college groups rise to about 0.6--0.68 by age 65; the no-high-school group starts highest in both. Figure 3 fits eqn (3) to the profile at ages 23--60 by least squares: $\sigma^2_\alpha+\sigma^2_\epsilon=\STYfitsigaeps$, $\sigma^2_\eta=\STYfitsigeta$, $\rho=\STYfitrho$ (STY2004: $0.2735$, $0.0166$, $0.9989$).
+
+The rise in the variance of log consumption between ages 27 and 64 in our data is $\STYdatariseC$, and of log earnings $\STYdatariseE$.
+
+\section{Results}\label{sec:results}
+
+\paragraph{Benchmark (Figure 4).} The calibrated $\beta=\STYbenchbeta$ (STY2004: $0.962$) gives $K/Y=\STYbenchKY$ at $r=\STYbenchr$ (STY2004: $2.7$ and $0.04$); with STY2004's own $\beta=0.962$ our model would save more ($K/Y=2.86$, $r=0.031$). The model's consumption-inequality profile reproduces STY2004's almost exactly: the variance of log consumption rises from about $0.23$ at age 22 to $\STYbenchvarcB$ at 64 and is flat thereafter (STY2004: $0.65$ at retirement). It is concave, rising by $\STYbenchriseC$ between ages 27 and 64, against $\STYdatariseC$ in our CEX data; like STY2004 we find that the model overstates the rise.
+
+\paragraph{Wealth and social security (Figure 5).} STY2004 lower $\beta$ from $0.962$ to $0.933$ to halve aggregate wealth (wealth/income from 3.1 to 1.5), holding prices at the benchmark. We calibrate $\beta$ in the same way, so that $K/Y$ falls in the same proportion, to $\STYlwKY$ at benchmark prices, which takes $\beta=\STYlwbeta$, a larger cut than STY2004's ($0.962$ to $0.933$). Consumption inequality is correspondingly higher than in the benchmark, as in STY2004, and by slightly more (it levels off at about $0.79$, against $0.76$). With social security, general equilibrium gives $r=\STYssr$, $\tau=\STYsstau$ and $K/Y=\STYssKY$; consumption inequality is below the benchmark and rises by $\STYssriseC$ between ages 27 and 64, close to the data's $\STYdatariseC$, which is STY2004's conclusion that social security accounts for the gap between the benchmark and the data.
+
+The one visible difference in Figure 5 is that our social-security profile drops at age 65, from about $0.59$ to $0.55$, while STY2004's continues smoothly at about $0.57$. The model as STY2004 describe it implies such a drop. Workers cannot borrow in excess of expected earnings next period (their p.~621), and at age 64 next period's earnings are zero, so the borrowing limit is zero, even though a pension is certain to follow. Low earners, whose pensions replace a large share of their earnings, would like to borrow against that pension; the constraint holds their consumption down at 64 and it jumps at 65, which compresses consumption inequality. Without social security there is nothing to borrow against after 64, and the benchmark profile shows no drop. Nothing in STY2004 or in \citet{StoreslettenTelmerYaron2000} suggests that pensions can be borrowed against; on the contrary, both say the borrowing constraint essentially never binds (in the benchmark ``it does not bind for any agent in any state of nature''). A smooth profile in their Figure 5 is what one would see if, in their code, the age-64 limit were set one period off (for instance from current rather than next-period earnings). We keep the model as described.
+
+\paragraph{Persistence (Figure 6).} The rise in consumption inequality between ages 27 and 64 increases steeply with $\rho$ above about $0.75$ and is flat between $\rho=0.98$ and $1$ (about $0.35$--$0.37$); our largest value is at $\rho=\STYfigsixpeakrho$, only marginally above $\rho=0.99$, while STY2004's curve peaks at about $0.98$. It reaches the data's rise of $\STYdatariseC$ at $\rho$ of about $0.935$; STY2004 find $0.91$, against a higher data rise of about $0.31$, and at our model's curve that level is reached at about $0.95$. For $\rho$ of $0.6$ and below our rise is slightly negative (down to about $-0.02$), whereas STY2004's flattens out at about $0.04$. With weakly persistent shocks buffer-stock saving smooths most of the shocks (STY2004, Section 4.4.1), so consumption inequality barely grows with age in either; we have not traced the remaining difference.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=110mm]{./OriginalTablesFigures/STY2004_Figure1.png} \\
+\includegraphics[width=110mm]{../SavedOutput/Graphs/STY2004_Figure1.png}
+\caption{Figure 1 of STY2004: variance of log earnings and log consumption by age. Original (top) and replication (bottom).}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=95mm]{./OriginalTablesFigures/STY2004_Figure2.png} \\
+\includegraphics[width=95mm]{../SavedOutput/Graphs/STY2004_Figure2.png}
+\caption{Figure 2 of STY2004: by education of the household head. Original (top) and replication (bottom).}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=110mm]{./OriginalTablesFigures/STY2004_Figure3.png} \\
+\includegraphics[width=110mm]{../SavedOutput/Graphs/STY2004_Figure3.png}
+\caption{Figure 3 of STY2004: the earnings-variance profile and eqn (3). Original (top) and replication (bottom). The replication shows eqn (3) both fitted to our data and at STY2004's parameter values.}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=110mm]{./OriginalTablesFigures/STY2004_Figure4.png} \\
+\includegraphics[width=110mm]{../SavedOutput/Graphs/STY2004_Figure4.png}
+\caption{Figure 4 of STY2004: benchmark economy and data. Original (top) and replication (bottom).}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=110mm]{./OriginalTablesFigures/STY2004_Figure5.png} \\
+\includegraphics[width=110mm]{../SavedOutput/Graphs/STY2004_Figure5.png}
+\caption{Figure 5 of STY2004: low-wealth and social security economies. Original (top) and replication (bottom).}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=110mm]{./OriginalTablesFigures/STY2004_Figure6.png} \\
+\includegraphics[width=110mm]{../SavedOutput/Graphs/STY2004_Figure6.png}
+\caption{Figure 6 of STY2004: rise in consumption inequality (ages 27 to retirement) against persistence $\rho$. Original (top) and replication (bottom).}
+\end{figure}
+
+\begin{thebibliography}{9}
+\bibitem[Panel Study of Income Dynamics(2026)]{PSID} Panel Study of Income Dynamics, public use dataset. Produced and distributed by the Survey Research Center, Institute for Social Research, University of Michigan, Ann Arbor, MI (2026).
+\bibitem[U.S. Bureau of Labor Statistics(2026)]{BLSCEX} U.S. Bureau of Labor Statistics, 2026. Consumer Expenditure Surveys, Public-Use Microdata (Interview Survey). https://www.bls.gov/cex/pumd.htm.
+\bibitem[Deaton and Paxson(1994)]{DeatonPaxson1994} Deaton, A., Paxson, C., 1994. Intertemporal choice and inequality. Journal of Political Economy 102, 437--467.
+\bibitem[Fella et~al.(2019)]{FellaGallipoliPan2019} Fella, G., Gallipoli, G., Pan, J., 2019. Markov-chain approximations for life-cycle models. Review of Economic Dynamics 34, 183--201.
+\bibitem[Storesletten et~al.(2000)]{StoreslettenTelmerYaron2000} Storesletten, K., Telmer, C.I., Yaron, A., 2000. Consumption and risk sharing over the life cycle. NBER Working Paper 7995.
+\bibitem[Storesletten et~al.(2004)]{StoreslettenTelmerYaron2004} Storesletten, K., Telmer, C.I., Yaron, A., 2004. Consumption and risk sharing over the life cycle. Journal of Monetary Economics 51, 609--633.
+\end{thebibliography}
+
+\end{document}
