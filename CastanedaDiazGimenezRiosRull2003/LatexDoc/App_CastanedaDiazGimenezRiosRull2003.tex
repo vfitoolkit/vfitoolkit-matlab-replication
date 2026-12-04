@@ -1,0 +1,194 @@
+\documentclass[11pt,fleqn]{article}
+
+\textheight=23.3cm
+\textwidth=16.5cm
+\topmargin=-15mm
+\oddsidemargin=0cm
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{xcolor}
+\bibpunct{(}{)}{;}{a}{,}{,}
+\parskip=3mm
+\parindent=5mm
+\baselineskip=17pt
+
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={Castaneda, Diaz-Gimenez \& Rios-Rull (2003) - Accounting for the U.S. Earnings and Wealth Inequality},
+  pdfauthor={Robert Kirkby},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue,
+  breaklinks=true
+}
+
+\begin{document}
+\sloppy
+
+\title{Replication of Casta\~neda, D\'iaz-Gim\'enez \& R\'ios-Rull (2003)\\ Accounting for the U.S. Earnings and Wealth Inequality}
+\author{Robert Kirkby}
+\date{}
+\maketitle
+
+\section{Overview}
+
+This document describes a replication of \citet{CastanedaDiazGimenezRiosRull2003} (CDGRR2003) using VFI Toolkit. CDGRR2003 build an infinite-horizon model of dynasties that accounts for the US distributions of earnings and wealth. The key ingredient is the process on the household's joint age and endowment of efficiency labor units: the earnings-richest workers are very productive but expect their productivity, and that of their descendants, to fall a long way, so they save a large share of their income, and this generates the concentration of wealth at the top. Retirement, pensions and estate taxes complete the model.
+
+The paper's results are Tables 3--15 (it has no figures). Tables 3--5 report the parameters, Tables 6--9 the benchmark economy, and Tables 13--15 an economy without estate taxes. Tables 10--12 report two alternative calibrations, one targeting the life-cycle profile of earnings and one targeting the intergenerational correlation of earnings. CDGRR2003 do not report the parameter values of those alternative economies, nor the weights on the targets used to calibrate them, so they cannot be replicated and are not covered here. Every table is shown below with the original on top and the replication underneath.
+
+The codes are \path{CastanedaDiazGimenezRiosRull2003.m} and the subcodes in \path{CDGRR2003subcodes/}. \texttt{doPart(1)} solves the benchmark and creates Tables 3--9, and \texttt{doPart(2)} solves the economy without estate taxes and creates Tables 13--15. The tables use the parameter values of CDGRR2003 Table 3.
+
+\paragraph{Summary.} The replication reproduces CDGRR2003 closely. The aggregate ratios of the benchmark (Table 6) are close to CDGRR2003's: $K/Y$ of 3.16 against 3.06, $I/Y$ of 18.9\% against 18.1\%, $G/Y$ of 22.0\% against 20.8\%, estate taxes of 0.23\% of output against 0.20\%, and 32.8\% of time worked against 31.2\%. The one aggregate further away is transfers, 3.5\% of output against 4.4\%. The earnings distribution matches (Gini 0.62 against 0.63). Wealth is more concentrated than in CDGRR2003 (Gini 0.83 against 0.79; the top 1\% hold 39\% against 30\%). Abolishing the estate tax raises output by 0.51\% and the capital stock by 1.22\%, against 0.35\% and 0.87\% in CDGRR2003, and slightly raises wealth inequality, as in CDGRR2003. Two of the statistics of Table 6, the life-cycle earnings ratio $e_{40/20}$ and the intergenerational correlation of earnings $\rho(f,s)$, are computed by simulation.
+
+\section{Model}
+
+A household is described by its wealth $a$ and by $s\in S=\mathcal{E}\cup\mathcal{R}=\{1,\ldots,J\}\cup\{J+1,\ldots,2J\}$, its joint age and endowment state, with $J=4$. When $s\in\mathcal{E}$ the household is of working age with endowment of efficiency labor units $e(s)>0$; when $s\in\mathcal{R}$ it is retired, receives a pension $\omega$, and $e(s)=0$. The household's problem is
+\begin{eqnarray*}
+V(a,s)&=&\max_{c\ge 0,\ \tilde{a}\ge 0,\ 0\leq h \leq \ell}\ \frac{c^{1-\sigma_1}}{1-\sigma_1}+\chi\frac{(\ell-h)^{1-\sigma_2}}{1-\sigma_2}+ \beta \sum_{s'\in S}\Gamma_{ss'} V[a'(\tilde{a},s,s'),s'], \\
+\textrm{s.t.} && c+\tilde{a}= y - \tau (y) + a,\\
+&&  y = a\,r +   e(s) \,h\,w + \omega(s), \\
+&& \tau(y) = a_0 [y-(y^{-a_1} + a_2)^{-1/a_1}]+a_3 y,\\
+&& a'(\tilde{a},s,s') = \left\{
+\begin{array}{ll}
+\tilde{a} -\tau_E(\tilde{a})   & \mbox{if }  s \in {\cal R} \mbox{ and } s' \in {\cal E}, \\
+\tilde{a} & \mbox{otherwise,}
+\end{array}
+\right.
+\end{eqnarray*}
+where $\omega(s)=0$ for $s\in\mathcal{E}$ and $\omega(s)=\omega$ for $s\in\mathcal{R}$, and the estate tax is $\tau_E(\tilde{a})=0$ for $\tilde{a}\leq\underline{z}$ and $\tau_E(\tilde{a})=\tau_E(\tilde{a}-\underline{z})$ above. A move from $s\in\mathcal{R}$ to $s'\in\mathcal{E}$ is the death of the household and its replacement by a working-age descendant, who inherits the estate net of estate taxes (CDGRR2003 eqn 6). We denote hours by $h$ (CDGRR2003 use $l$).
+
+Because wealth next period depends on the shock next period, the household chooses $\tilde{a}$ rather than $a'$. In VFI Toolkit this is an inheritance asset: $\tilde{a}$ (together with $h$) is a decision variable, and $a'(\tilde{a},s,s')$ is given by \texttt{vfoptions.aprimeFn}.
+
+The transition matrix $\Gamma$ on $s$ has four blocks. $\Gamma_{\mathcal{E}\mathcal{E}}$ (Table 4) is unrestricted. $\Gamma_{\mathcal{E}\mathcal{R}}=p_{e\varrho}I$: every worker retires with the same probability and retirees keep their last working-age $s$. $\Gamma_{\mathcal{R}\mathcal{R}}=p_{\varrho\varrho}I$. $\Gamma_{\mathcal{R}\mathcal{E}}$, the state of the descendant, is the stationary distribution $\gamma^*_{\mathcal{E}}$ of the normalized $\Gamma_{\mathcal{E}\mathcal{E}}$ with probability mass shifted towards the diagonal by $\phi_1$ (which controls the intergenerational persistence of earnings) and then towards the first column by $\phi_2$ (which controls the life-cycle profile of earnings), following the formulas in the appendix of CDGRR2003.
+
+A representative firm produces $Y=K^\theta L^{1-\theta}$, with $L=\int e(s)h\,d\mu$, and $r=\theta K^{\theta-1}L^{1-\theta}-\delta$, $w=(1-\theta)K^\theta L^{-\theta}$. The government balances its budget, $G+Tr=T$, where $Tr$ is pensions and $T$ is income and estate tax revenue.
+
+\paragraph{General equilibrium.} In the benchmark, the parameters are those of CDGRR2003 Table 3, and the general equilibrium conditions are the capital market, $r=\theta K^{\theta-1}L^{1-\theta}-\delta$, and the government budget. Following CDGRR2003 (footnote 23), $G$ is determined residually from the government budget, so the equilibrium is solved for $(r,G)$, with $a_3$ at its Table 3 value. In the economy without estate taxes (Section VI of CDGRR2003), $\tau_E=0$, $G$ and $\omega$ are held at their benchmark values, and $a_3$ adjusts to balance the budget, so the equilibrium is solved for $(r,a_3)$.
+
+\section{Comments on the replication: units and choices where the paper is silent}
+
+CDGRR2003 normalize the endowment of efficiency labor units so that $e(1)=1$ (their Section IVB9 and Table 5). The parameters of Table 3 that are in units of income are, however, in units in which $e(2)=1$ instead. The evidence is that solving the model in $e(1)=1$ units with $G$ determined residually gives $G=0.920$, which is $e(2)=3.15$ times $0.292$, against $G=0.296$ in Table 3; and that with $\underline{z}$, $a_2$ and $\chi$ at their Table 3 values (unconverted), the model's hours, wealth distribution and $G/Y$ are far from CDGRR2003's, and all move close to them once converted. Moving from $e(2)=1$ to $e(1)=1$ units multiplies all incomes by $\lambda=e(2)=3.15$. We solve the model in $e(1)=1$ units, and so
+\begin{itemize}
+\item multiply the tax-exempt level of estates $\underline{z}$, a level of wealth, by $\lambda$ (CDGRR2003 choose it to be ten times average income);
+\item multiply $a_2$ by $\lambda^{-a_1}$, so that the income tax function satisfies $\tau(\lambda y)=\lambda\tau(y)$, keeping average and marginal tax rates at each point of the income distribution unchanged;
+\item multiply $\chi$ by $\lambda^{1-\sigma_1}$: utility of consumption is in units of income and leisure in units of time, so the same preferences over consumption and hours in $e(1)=1$ units need this;
+\item multiply $G$ by $\lambda$ (this is only the initial guess, as $G$ is determined in equilibrium).
+\end{itemize}
+The pension $\omega$ is left at its Table 3 value: multiplying it by $\lambda$ would make transfers about 11\% of output, against 4.4\% in CDGRR2003 Table 6. Table 3 of CDGRR2003 calls $\omega$ ``normalized transfers to retirees'' without saying what it is normalized by; we follow their eqns (5) and (10), in which $\omega$ enters income and aggregate transfers directly. Table 3 below reports $\chi$, $G$, $a_2$ and $\underline{z}$ converted back into CDGRR2003's units. In those units the equilibrium $G$ is 0.351, against 0.296 in CDGRR2003.
+
+\paragraph{Other choices where the paper is ambiguous.}
+\begin{itemize}
+\item Table 5 reports $\gamma^*_{\mathcal{E}}$, the stationary distribution of $\Gamma_{\mathcal{E}\mathcal{E}}$ normalized so its rows sum to one. This is the $\gamma^*_{\mathcal{E}}$ used to construct $\Gamma_{\mathcal{R}\mathcal{E}}$; it is not the distribution of working-age households across $s$ under the full process $\Gamma$. Table 4 reports $\Gamma_{\mathcal{E}\mathcal{E}}$ itself, whose rows sum to $1-p_{e\varrho}$.
+\item CDGRR2003 describe $e_{40/20}$ as the ratio of the average earnings of households aged 41--60 to those aged 21--40 (their Section IVB5). We compute it, by simulating households from birth, as the ratio of average earnings at ages 46--50 to those at ages 26--30 among households that work throughout these ages. $\rho(f,s)$ is the correlation between the average lifetime earnings of a household and of its descendant, also computed by simulating households from birth. Both use one million simulated households.
+\item Table 8's top row, consumption excluding the wealthiest 1\%, conditions on wealth below the 99th percentile of the stationary distribution of wealth.
+\item The persistence statistics of Tables 9 and 15 are the probability that a household is in the same quintile five years later, computed from the stationary distribution and the transition probabilities (\path{EvalFnOnAgentDist_AutoCorrTransProbs_InfHorz}), not by simulation.
+\end{itemize}
+
+\section{Computation}
+
+Hours $h$ are on a grid of 101 evenly spaced points on $[0,\ell]$. Wealth is on a grid of 1201 points on $[0,5000]$, with points concentrated at low wealth (cubic spacing); in CDGRR2003's units (in which $e(2)=1$) the upper bound is 1587, against 1500 in CDGRR2003. In both economies the largest wealth grid point with positive mass (above $10^{-9}$) is 3245 in the benchmark and 3227 without the estate tax (about 1030 in CDGRR2003's units), and there is no mass on the top ten grid points, so the upper bound does not bind. With a lower upper bound of 2500 (794 in CDGRR2003's units), the upper bound did bind: there was mass at the top of the grid, and the interest rate was 6.1\% rather than 6.0\%. The value function and stationary distribution are solved by the toolkit's inheritance-asset commands, general equilibrium by \path{HeteroAgentStationaryEqm_InfHorz}, and the distributional statistics by \path{EvalFnOnAgentDist_AllStats_InfHorz}.
+
+\section{Results}
+
+\paragraph{Parameters (Tables 3--5).} Table 3 reproduces CDGRR2003's parameters, with $G$ the equilibrium value. Tables 4 and 5 are computed from the parameters of the process on $s$ and match CDGRR2003.
+
+\paragraph{Benchmark aggregates (Table 6).} $K/Y$, $I/Y$ and $G/Y$ are within 6\% of CDGRR2003's, and estate taxes are 0.23\% of output against 0.20\%. Our households work slightly more (32.8\% of their time against 31.2\%), and output is correspondingly slightly larger, which with the pension $\omega$ given makes transfers 3.5\% of output, against 4.4\%. The ratio of the coefficients of variation of consumption and hours is 3.55 (CDGRR2003: 3.25). $e_{40/20}$ matches (1.09); the intergenerational correlation of earnings is lower than CDGRR2003's (0.20 against 0.25).
+
+\paragraph{Distributions of earnings and wealth (Table 7).} The earnings distribution matches CDGRR2003's (Gini 0.62 against 0.63; the top 1\% earn 18\% against 15\%). Wealth is more concentrated: the Gini is 0.83 against 0.79, and the top 1\% hold 39\% of wealth against 30\%. The earnings quintile shares are within two percentage points of CDGRR2003's. The top wealth quintile holds 85\% of wealth against 82\%, and, as in CDGRR2003, the bottom three quintiles hold very little (2.1\% against 3.4\%).
+
+\paragraph{Consumption (Table 8).} The consumption Gini is 0.47 (CDGRR2003: 0.46), and 0.37 once the wealthiest 1\% are excluded (0.40). The quintile shares are within 1.6 percentage points of CDGRR2003's for the entire sample, and within 2.6 once the wealthiest 1\% are excluded.
+
+\paragraph{Persistence (Table 9).} Wealth persistence matches CDGRR2003 closely, quintile by quintile. Earnings persistence is similar on average but differs by quintile: higher than CDGRR2003 in the second and third quintiles and lower in the fourth.
+
+\paragraph{No estate tax (Tables 13--15).} Abolishing the estate tax requires a slightly higher proportional income tax, $a_3=0.146$ against $0.144$. Output rises by 0.51\% and the capital stock by 1.22\% (CDGRR2003: 0.35\% and 0.87\%), so the effects have the same sign and are 40--45\% larger than in CDGRR2003. As in CDGRR2003, every other statistic barely changes; wealth becomes slightly more concentrated at the top (the share of the top 1\% rises by 0.5 percentage points, against 0.4 in CDGRR2003).
+
+\begin{table}[p]
+\centering
+\caption{Table 3 of CDGRR2003: parameter values. Original (top) and replication (bottom).}
+\includegraphics[width=85mm]{./OriginalTablesFigures/CDGRR2003_Table3.png} \\[5mm]
+\small
+\input{../SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table3.tex}
+\normalsize
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Tables 4 and 5 of CDGRR2003: the process on the endowment of efficiency labor units. Originals (top) and replication (bottom).}
+\includegraphics[width=120mm]{./OriginalTablesFigures/CDGRR2003_Table4.png} \\
+\includegraphics[width=120mm]{./OriginalTablesFigures/CDGRR2003_Table5.png} \\[5mm]
+\small
+\input{../SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table4and5_TransMatrix.tex}
+\normalsize
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Table 6 of CDGRR2003: aggregates. Original (top) and replication (bottom).}
+\includegraphics[width=\textwidth]{./OriginalTablesFigures/CDGRR2003_Table6.png} \\[5mm]
+\footnotesize
+\input{../SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table6.tex}
+\normalsize
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Table 7 of CDGRR2003: distributions of earnings and wealth. Original (top) and replication (bottom).}
+\includegraphics[width=\textwidth]{./OriginalTablesFigures/CDGRR2003_Table7.png} \\[5mm]
+\footnotesize
+\input{../SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table7.tex}
+\normalsize
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Table 8 of CDGRR2003: distribution of consumption. Original (top) and replication (bottom).}
+\includegraphics[width=\textwidth]{./OriginalTablesFigures/CDGRR2003_Table8.png} \\[5mm]
+\footnotesize
+\input{../SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table8.tex}
+\normalsize
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Table 9 of CDGRR2003: persistence of earnings and wealth. Original (top) and replication (bottom).}
+\includegraphics[width=\textwidth]{./OriginalTablesFigures/CDGRR2003_Table9.png} \\[5mm]
+\small
+\input{../SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table9.tex}
+\normalsize
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Table 13 of CDGRR2003: aggregates without estate taxes. Original (top) and replication (bottom).}
+\includegraphics[width=\textwidth]{./OriginalTablesFigures/CDGRR2003_Table13.png} \\[5mm]
+\footnotesize
+\input{../SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table13.tex}
+\normalsize
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Table 14 of CDGRR2003: distributions of earnings and wealth without estate taxes. Original (top) and replication (bottom).}
+\includegraphics[width=\textwidth]{./OriginalTablesFigures/CDGRR2003_Table14.png} \\[5mm]
+\footnotesize
+\input{../SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table14.tex}
+\normalsize
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Table 15 of CDGRR2003: persistence of earnings and wealth without estate taxes. Original (top) and replication (bottom).}
+\includegraphics[width=\textwidth]{./OriginalTablesFigures/CDGRR2003_Table15.png} \\[5mm]
+\small
+\input{../SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table15.tex}
+\normalsize
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{App_CastanedaDiazGimenezRiosRull2003}
+
+\end{document}

@@ -1,24 +1,56 @@
-% Replicates the results (and more) of Castaneda, Diaz-Gimenez, and Rios-Rull (2003)
-% Takes quite a while to run, simply because two of the moments (out of 40 odd) take a long time to simulate. Actual solution of the model itself is
-% fast enough.
+% Replicates Castaneda, Diaz-Gimenez, and Rios-Rull (2003) - Accounting for the U.S. Earnings and Wealth Inequality (JPE)
+% Tables 3-9 (benchmark) and 13-15 (no estate tax). Tables 10-12 are out of scope (the paper does not report the parameters
+% or calibration weights of those alternative economies).
 %
-% I make a slight notational change, namely using h for hours worked and l for effeciency-unit-hours worked.
+% Model: infinite-horizon dynasties.
+%   Decisions: hours h (CDGRR2003 call it l), and end-of-period wealth atilde.
+%   Endogenous state: wealth a, an inheritance asset, a'=aprimeFn(atilde,s,s'): the estate tax applies when a retiree dies and is
+%      replaced by a working-age descendant (s>J, s'<=J; CDGRR2003 eqn 6).
+%   Exogenous state: s, 8 states, joint age (working/retired) and endowment of efficiency labor units (J=4 of each).
+%   No permanent types.
+% General eqm: benchmark on (r,G), G is residual from the govt budget (CDGRR2003 fn 23); no estate tax on (r,a3) with G and omega
+% at benchmark values (CDGRR2003 Sec VI).
+% Departures from/readings of the paper (see the write-up): chi, G, a2 and zlowerbar of Table 3 are in units where e(2)=1, and
+% are converted to the e(1)=1 units of Table 5 (see 'Units' below); omega is used as in eqns (5) and (10).
+% e_40/20 and rho(f,s) of Table 6 are computed by simulation (user decision); everything else from the stationary agent distribution.
 %
-% The presence of the estate tax (together with stochastic probability of death) means next periods endogenous state (assets) cannot be chosen with
-% certainty and problem is therefore a 'Case 2' value function problem.
-%
-% Note: The algorithm used for calculating the general equilibrium is not what you would want to use normally for solving this model. It finds the general 
-% equilibrium using a discrete grid on interest rates, rather than just solving the fixed-point problem on interest rates directly by using optimization. 
-% This is done for robustness reasons; see my paper on BHA models.
+% Notation: h is hours worked, l is efficiency-unit hours (the reverse of CDGRR2003).
 
 SkipGE=0 % Just a placeholder I am using to work on codes without rerunning the GE step.
+
+doPart=[1,1];
+% doPart(1): the replication: solve the stationary general eqm and create Tables 3-9 -> SavedOutput/CastanedaDiazGimenezRiosRull2003.mat, SavedOutput/CDGRR2003_BenchmarkTables.mat
+% doPart(2): the replication: abolish estate taxation (Section VI), create Tables 13-15 [loads the benchmark saved by doPart(1)] -> SavedOutput/CastanedaDiazGimenezRiosRull2003_NoEstateTax.mat, SavedOutput/CDGRR2003_NoEstateTaxTables.mat
+
+%% Run infrastructure (diary, paths, output folders)
+% Record the full run (incl. any error) to CDGRR2003_Diary.txt, fresh each
+% run (diary otherwise appends; if a run errors mid-way the diary stays on
+% and captures the error, and the next run's header cleans up and restarts)
+savename='CDGRR2003';
+
+diary off
+if exist(['./',savename,'_Diary.txt'],'file'), delete(['./',savename,'_Diary.txt']); end
+diary(['./',savename,'_Diary.txt'])
+
+% Subcodes (ReturnFn, ExogShockFn, aprimeFn, ConsumptionFn, IncomeTaxRevenueFn, Tables345, ...) live in ./CDGRR2003subcodes/;
+% MATLAB does not search subfolders of the working directory, so put it on
+% the path. Note this does NOT change cwd, so the './SavedOutput/...' paths
+% still resolve to here.
+addpath('./CDGRR2003subcodes');
+
+% To run on server, we need to tell Matlab where to find VFI Toolkit
+if exist('./VFIToolkit-matlab','dir'); addpath(genpath('./VFIToolkit-matlab/')); end
+
+% Output folders
+if ~exist('SavedOutput','dir'); mkdir('SavedOutput'); end
+if ~exist('./SavedOutput/LatexInputs','dir'); mkdir('./SavedOutput/LatexInputs'); end
 
 %% Set some basic variables
 
 n_l=101;
 n_k=1201;
 n_z=8; % hardcoded, has to be 2*J
-n_r=551; % Two General Eqm variables: interest rate r, tax rate a3.
+n_r=551; % Two General Eqm variables: interest rate r, government expenditure G.
 % Note: d1 is l (labour supply), d2 is a (assets)
 
 % vfoptions.gridinterplayer=1;
@@ -33,7 +65,7 @@ Params.J=4;
 
 % From Table 3
 % Parameters
-Params.beta=0.942; % Time discount factor
+Params.beta=0.924; % Time discount factor
 Params.sigma1=1.5; % Curvature of consumption
 Params.sigma2=1.016; % Curvature of leisure
 Params.chi=1.138; % Relative share of consumption and leisure
@@ -68,6 +100,25 @@ Params.Gamma_ee_21=0.0307; Params.Gamma_ee_23=0.0037; Params.Gamma_ee_24=0;     
 Params.Gamma_ee_31=0.015;  Params.Gamma_ee_32=0.0043; Params.Gamma_ee_34=0.0002;  % Params.Gamma_ee_33=0.9582;
 Params.Gamma_ee_41=0.1066; Params.Gamma_ee_42=0.0049; Params.Gamma_ee_43=0.0611;  % Params.Gamma_ee_44=0.8051;
 
+% Units of the level-dependent parameters
+% Table 5 reports e(s) normalized so e(1)=1, but CDGRR2003's own codes normalize e(2)=1, and the parameters of Table 3 that
+% are in units of income (G, a2, and zlowerbar; the paper notes a2 and zlowerbar are pinned down by the level of output) are
+% in those e(2)=1 units. [Evidence: solving the model in e(1)=1 units, with G determined residually, gives G=0.920=3.15*0.292,
+% against G=0.296 in Table 3.] Moving from e(2)=1 to e(1)=1 units multiplies all incomes by lambda=e(2)=3.15, so
+%    zlowerbar (a level of wealth) is multiplied by lambda,
+%    a2 is multiplied by lambda^(-a1) [as then tau(lambda*y)=lambda*tau(y) in the income tax function a0*(y-(y^(-a1)+a2)^(-1/a1))+a3*y],
+%    G is multiplied by lambda (G is anyway determined residually, below),
+%    chi is multiplied by lambda^(1-sigma1) [utility of consumption c^(1-sigma1)/(1-sigma1) is in units of income, leisure is in
+%       units of time, so u(lambda*c,ell-h)=lambda^(1-sigma1)*[c^(1-sigma1)/(1-sigma1)+chi*lambda^(sigma1-1)*(ell-h)^(1-sigma2)/(1-sigma2)];
+%       the same preferences over (c,h) in e(1)=1 units need chi*lambda^(1-sigma1)].
+% omega is left as in Table 3: multiplying it by lambda would give Tr/Y of roughly 11%, against 4.4% in Table 6, so omega is not
+% in e(2)=1 units (with omega=0.696 the model gives Tr/Y=3.5%).
+Params.unitsratio=Params.e2; % lambda, the ratio of e(1)=1 units to e(2)=1 units
+Params.zlowerbar=Params.unitsratio*Params.zlowerbar;
+Params.a2=(Params.unitsratio^(-Params.a1))*Params.a2;
+Params.G=Params.unitsratio*Params.G;
+Params.chi=(Params.unitsratio^(1-Params.sigma1))*Params.chi;
+
 
 %% Create the grids
 
@@ -77,13 +128,13 @@ vfoptions.ExogShockFn=@(e2,e3,e4,J,p_eg,p_gg,phi1,phi2,Gamma_ee_12,Gamma_ee_13,G
 simoptions.ExogShockFn=vfoptions.ExogShockFn;
 
 % Evaluate vfoptions.ExogShockFn to create a copy of z_grid and pi_z (the following command is what the toolkit uses internally)
-[z_grid,pi_z,~]=ExogShockSetup_InfHorz(n_z,[],[],Params,vfoptions,3);
+[z_grid,pi_z,~]=ExogShockSetup_InfHorz(n_z,[],[],Params,vfoptions,3,0);
 
 % we later want to report the stationary distribution of the shocks
 [~,~,~,gammastarfull]=MarkovChainMoments(z_grid,pi_z);
 
 l_grid=linspace(0,Params.elle,n_l)';
-k_grid=2500*(linspace(0,1,n_k).^3)'; % Note that the upper limit on my asset grid is larger than the 1500 in CDGRR2003, but a look at the stationary distribution shows noone gets this high (although the policy functions would get them there the exogenous shock for s==4 is not persistent enough)
+k_grid=5000*(linspace(0,1,n_k).^3)'; % Upper limit 5000 is 5000/e(2)=1587 in the e(2)=1 units of CDGRR2003, just above their upper limit of 1500 (a max of 2500, i.e. 794 in their units, left mass at the top of the grid). The diary reports the mass near the top of the grid.
 % The next line gives the values used by CDGRR2003
 % k_grid=[0:0.02:1,1.05:0.05:2,2.1:0.1:10,10.5:0.5:100,104:4:1500]';
 % n_k=length(k_grid);
@@ -115,7 +166,12 @@ ReturnFn=@(l, kprime, k, z,r,sigma1,sigma2,chi,elle,theta,delta,e1,e2,e3,e4,omeg
 
 
 %% Set up for stationary general eqm
-GEPriceParamNames={'r','a3'};
+% Government expenditure G is determined residually from the government budget constraint (CDGRR2003, footnote 23), given
+% the income tax function (a0,a1,a2,a3 all at their Table 3 values). [a3 was chosen in the calibration so that the budget
+% balances with G at its target; given the calibrated a3, solving the steady state means finding r and G.]
+% (The Table 3 value of G, converted to e(1)=1 units above, is the initial guess.)
+GEPriceParamNames={'r','G'};
+Params.r=0.045; % initial guess
 
 FnsToEvaluate.K = @(h,kprime,k,s) k; % K
 FnsToEvaluate.L = @(h,kprime,k,s,e1,e2,e3,e4) h*(e1*(s==1)+e2*(s==2)+e3*(s==3)+e4*(s==4)); % Efficiency hours worked: L
@@ -129,6 +185,8 @@ FnsToEvaluate.EstateTaxRevenue  = @(h,kprime,k,s,J,p_gg,zlowerbar,tauE) (s>J)*(1
 GeneralEqmEqns.CapitalMarket = @(r,K,L,theta,delta) r-(theta*(K^(theta-1))*(L^(1-theta))-delta); 
 % Government budget balance
 GeneralEqmEqns.GovBudget = @(G,Pensions,IncomeTaxRevenue,EstateTaxRevenue) G+Pensions-IncomeTaxRevenue-EstateTaxRevenue; % The roles of 'a3' is captured in the total revenue of income taxes
+
+if doPart(1)==1 % doPart(1): the replication (stationary general eqm, Tables 3-9)
 
 %% Test a few commands out before getting into the main part of General equilibrium
 Params.r=0.045;
@@ -147,19 +205,22 @@ aggvarstime=toc
 if SkipGE==0
     % Find the competitive equilibrium
     % heteroagentoptions.pgrid=p_grid;
-    Params.r=0.045; %Params.a3
+    Params.r=0.045;
     heteroagentoptions.verbose=1;
     [p_eqm,GECondns]=HeteroAgentStationaryEqm_InfHorz(n_d, n_a, n_z, 0, pi_z, d_grid, a_grid, z_grid, ReturnFn, FnsToEvaluate, GeneralEqmEqns, Params, DiscountFactorParamNames, [], [], [], GEPriceParamNames,heteroagentoptions, simoptions, vfoptions);
     
     % Evaluate a few objects at the equilibrium
     Params.r=p_eqm.r;
-    Params.a3=p_eqm.a3;
+    Params.G=p_eqm.G;
     Params.w=(1-Params.theta)*(((Params.r+Params.delta)/(Params.theta))^(Params.theta/(Params.theta-1)));
         
     [V, Policy]=ValueFnIter_InfHorz(n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, ReturnFn, Params, DiscountFactorParamNames, [], vfoptions);
     
     StationaryDist=StationaryDist_InfHorz(Policy,n_d,n_a,n_z,pi_z,simoptions, Params);
-        
+    % Check the mass near the top of the wealth grid
+    massbyk=gather(sum(reshape(StationaryDist,[n_a,n_z]),2));
+    fprintf('Benchmark: largest wealth grid point with mass above 1e-9 is %8.2f (grid max %8.2f); mass on the top 10 grid points is %8.2e \n',a_grid(find(massbyk>1e-9,1,'last')),a_grid(end),sum(massbyk(end-9:end)))
+
     save ./SavedOutput/CastanedaDiazGimenezRiosRull2003.mat p_eqm Params GECondns a_grid V Policy StationaryDist
 
 else
@@ -191,6 +252,8 @@ AllStats=EvalFnOnAgentDist_AllStats_InfHorz(StationaryDist, Policy, FnsToEvaluat
 
 Y=(AllStats.K.Mean^Params.theta)*(AllStats.L.Mean^(1-Params.theta));
 
+Benchmark_KY=gather([AllStats.K.Mean, Y]); % kept for doPart(2), which reports the change in K and Y from abolishing estate taxation
+
 Table6variables(1)=AllStats.K.Mean/Y; % K/Y
 Table6variables(2)=100*AllStats.I.Mean/Y; % I/Y as %age
 Table6variables(3)=100*(AllStats.IncomeTaxRevenue.Mean+AllStats.EstateTaxRevenue.Mean-AllStats.Pensions.Mean)/Y; % G/Y  as %age: G=T-Tr=(Income Tax Revenue+ Estate Tax Revenue) - Pensions
@@ -219,13 +282,12 @@ intergentime=toc
 FID = fopen('./SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table6.tex', 'w');
 fprintf(FID, 'Values of the Targeted Ratios and Aggregates in the United States and in the Benchmark Model Economies \\\\ \n');
 fprintf(FID, '\\begin{tabular*}{1.00\\textwidth}{@{\\extracolsep{\\fill}}lccccccccc} \n \\hline \\hline \n');
-fprintf(FID, ' & $K/Y$ & $I/Y$ & $G/Y$ & $Tr/Y$ & $T_E/Y$ & $mean(h)$ & $CV_C/CV_H$ & $e_{40/20}$ & $\rho(f,s)$ \\\\ \n \\hline \n');
-fprintf(FID, ' Target (USA) & 3.13  & 18.6\\%%  & 20.2\\%%  & 4.9\\%%   & 0.20\\%%  & 30.0\\%%  & 3.00  &  1.30 & 0.40  \\\\ \n');
+fprintf(FID, ' & $K/Y$ & $I/Y$ & $G/Y$ & $Tr/Y$ & $T_E/Y$ & $mean(h)$ & $CV_C/CV_H$ & $e_{40/20}$ & $\\rho(f,s)$ \\\\ \n \\hline \n');
 fprintf(FID, ' Benchmark              & %8.2f & %8.1f\\%% & %8.1f\\%% & %8.1f\\%% & %8.2f\\%% & %8.1f\\%% & %8.2f & %8.2f & %8.2f \\\\ \n', Table6variables);
 fprintf(FID, '\\hline \\hline \n \\end{tabular*} \n');
 fprintf(FID, '\\begin{minipage}[t]{1.00\\textwidth}{\\baselineskip=.5\\baselineskip \\vspace{.3cm} \\footnotesize{ \n');
 fprintf(FID, 'Note: Variable $mean(h)$ (column 6) denotes the average share of disposable time allocated to the market. The statistic $CV_c/CV_h$ (column 7) is the ratio of the coefficients of variation of consumption and of hours worked. \\\\ \n');
-fprintf(FID, '$e_{40/20}$ is the ratio of average earnings of 40 year old to 20 year old. $\rho(f,s)$ the intergenerational correlation coefficient between lifetime earnings of father and so. Note that model actually has households, while data is individuals.');
+fprintf(FID, '$e_{40/20}$ is the ratio of the average earnings of households aged 46--50 to those aged 26--30, among households that work throughout. $\\rho(f,s)$ is the intergenerational correlation between the average lifetime earnings of a household and of its descendant. Both are computed by simulation.');
 fprintf(FID, '}} \\end{minipage}');
 fclose(FID);
 
@@ -235,13 +297,13 @@ Table7variables=nan(2,9);
 %  Gini for Earnings
 Table7variables(1,1)=AllStats.L.Gini;
 %  Earnings Lorenz Curve: Quintiles (%) 
-Table7variables(1,2:6)=100*(AllStats.L.LorenzCurve([20,40,60,80,100])-AllStats.L.LorenzCurve([1,21,41,61,81]));
+Table7variables(1,2:6)=100*(AllStats.L.LorenzCurve([20,40,60,80,100])-[0;AllStats.L.LorenzCurve([20,40,60,80])]);
 %  Earnings Lorenz Curve: 90-95, 95-99, and 99-100 (%)
 Table7variables(1,7:9)=100*(AllStats.L.LorenzCurve([95,99,100])-AllStats.L.LorenzCurve([90,95,99]));
 %  Gini for Wealth
 Table7variables(2,1)=AllStats.K.Gini;
 %  Wealth Lorenz Curve: Quintiles (%)
-Table7variables(2,2:6)=100*(AllStats.K.LorenzCurve([20,40,60,80,100])-AllStats.K.LorenzCurve([1,21,41,61,81]));
+Table7variables(2,2:6)=100*(AllStats.K.LorenzCurve([20,40,60,80,100])-[0;AllStats.K.LorenzCurve([20,40,60,80])]);
 %  Wealth Lorenz Curve: 90-95, 95-99, and 99-100 (%)
 Table7variables(2,7:9)=100*(AllStats.K.LorenzCurve([95,99,100])-AllStats.K.LorenzCurve([90,95,99]));
 
@@ -253,10 +315,8 @@ fprintf(FID, '& & & & & & & \\multicolumn{3}{c}{(TOP GROUPS} \\\\ \n');
 fprintf(FID, '& & \\multicolumn{5}{c}{QUINTILE} & \\multicolumn{3}{c}{(Percentile)} \\\\ \\cline{3-7} \\cline{8-10} \n');
 fprintf(FID, 'ECONOMY        & GINI  & First  & Second & Third & Fourth & Fifth & 90th-95th & 95th-99th & 99th-100th \\\\ \n \\hline \n');
 fprintf(FID, '& \\multicolumn{9}{c}{A. Distribution of Earnings} \\\\ \n \\cline{2-10} \n');
-fprintf(FID, ' United States & 0.63  & -0.40  & 3.19  & 12.49 & 23.33 & 61.39 & 12.38 & 16.37 & 14.76 \\\\ \n');
 fprintf(FID, ' Benchmark     & %8.2f & %8.2f  & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n \\cline{2-10} \n', Table7variables(1,:));
 fprintf(FID, '& \\multicolumn{9}{c}{B. Distribution of Wealth} \\\\ \n \\cline{2-10} \n');
-fprintf(FID, ' United States & 0.78  & -0.39  & 1.74  & 5.72 & 13.43  & 79.49 & 12.62 & 23.95 & 29.55 \\\\ \n');
 fprintf(FID, ' Benchmark     & %8.2f & %8.2f  & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Table7variables(2,:));
 fprintf(FID, '\\hline \n \\end{tabular*} \n');
 % fprintf(FID, '\\begin{minipage}[t]{1.00\\textwidth}{\\baselineskip=.5\\baselineskip \\vspace{.3cm} \\footnotesize{ \n');
@@ -281,13 +341,13 @@ AllStats=EvalFnOnAgentDist_AllStats_InfHorz(StationaryDist, Policy, FnsToEvaluat
 %  Gini for Consumption_ExWealthiest1percent
 Table8variables(1,1)=AllStats.ExWealthiest1percent.Consumption.Gini;
 %  Consumption_ExWealthiest1percent Lorenz Curve: Quintiles (%) 
-Table8variables(1,2:6)=100*(AllStats.ExWealthiest1percent.Consumption.LorenzCurve([20,40,60,80,100])-AllStats.ExWealthiest1percent.Consumption.LorenzCurve([1,21,41,61,81]));
+Table8variables(1,2:6)=100*(AllStats.ExWealthiest1percent.Consumption.LorenzCurve([20,40,60,80,100])-[0;AllStats.ExWealthiest1percent.Consumption.LorenzCurve([20,40,60,80])]);
 %  Consumption_ExWealthiest1percent Lorenz Curve: 90-95, 95-99, and 99-100 (%)
 Table8variables(1,7:9)=100*(AllStats.ExWealthiest1percent.Consumption.LorenzCurve([95,99,100])-AllStats.ExWealthiest1percent.Consumption.LorenzCurve([90,95,99]));
 %  Gini for Consumption
 Table8variables(2,1)=AllStats.Consumption.Gini;
 %  Consumption Lorenz Curve: Quintiles (%) 
-Table8variables(2,2:6)=100*(AllStats.Consumption.LorenzCurve([20,40,60,80,100])-AllStats.Consumption.LorenzCurve([1,21,41,61,81]));
+Table8variables(2,2:6)=100*(AllStats.Consumption.LorenzCurve([20,40,60,80,100])-[0;AllStats.Consumption.LorenzCurve([20,40,60,80])]);
 %  Consumption Lorenz Curve: 90-95, 95-99, and 99-100 (%)
 Table8variables(2,7:9)=100*(AllStats.Consumption.LorenzCurve([95,99,100])-AllStats.Consumption.LorenzCurve([90,95,99]));
 
@@ -299,17 +359,11 @@ fprintf(FID, '\\begin{tabular*}{1.00\\textwidth}{@{\\extracolsep{\\fill}}lcccccc
 fprintf(FID, '& & & & & & & \\multicolumn{3}{c}{(TOP GROUPS} \\\\ \n');
 fprintf(FID, '& & \\multicolumn{5}{c}{QUINTILE} & \\multicolumn{3}{c}{(Percentile)} \\\\ \\cline{3-7} \\cline{8-10} \n');
 fprintf(FID, 'ECONOMY        & GINI  & First  & Second & Third & Fourth & Fifth & 90th-95th & 95th-99th & 99th-100th \\\\ \n \\hline \n');
-fprintf(FID, '\\multicolumn{10}{l}{United States:} \\\\ \n \\cline{2-10} \n');
-fprintf(FID, '\\quad Nondurables   & 0.32  & 6.87 & 12.27 & 17.27 & 23.33 & 40.27 & 9.71 & 10.30 & 4.83 \\\\ \n');
-fprintf(FID, '\\quad Nondurables+* & 0.30  & 7.19 & 12.96 & 17.80 & 23.77 & 38.28 & 9.43 &  9.69 & 3.77 \\\\ \n');
 fprintf(FID, '\\multicolumn{10}{l}{Benchmark:} \\\\ \n');
 fprintf(FID, '\\multicolumn{10}{l}{\\quad Wealthiest} \\\\ \n');
 fprintf(FID, '\\quad 1\\%% Excluded & %8.2f & %8.2f  & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Table8variables(1,:));
 fprintf(FID, '\\quad Entire Sample & %8.2f & %8.2f  & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Table8variables(2,:));
 fprintf(FID, '\\hline \n \\end{tabular*} \n');
-fprintf(FID, '\\begin{minipage}[t]{1.00\\textwidth}{\\baselineskip=.5\\baselineskip \\vspace{.3cm} \\footnotesize{ \n');
-fprintf(FID, '*: Includes imputed services of consumer durables. \n');
-fprintf(FID, '}} \\end{minipage}');
 fclose(FID);
 
 
@@ -338,16 +392,18 @@ fprintf(FID, '\\begin{tabular*}{1.00\\textwidth}{@{\\extracolsep{\\fill}}lccccc}
 fprintf(FID, ' & \\multicolumn{5}{c}{QUINTILE} \\\\ \n');
 fprintf(FID, 'ECONOMY & First  & Second & Third & Fourth & Fifth \\\\ \n \\hline \n');
 fprintf(FID, '& \\multicolumn{5}{c}{A. Earnings Persistence} \\\\ \n \\cline{2-6} \n');
-fprintf(FID, 'United States  & 0.86  & 0.41  & 0.47 & 0.46 & 0.66 \\\\ \n');
 fprintf(FID, 'Benchmark      & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Table9variables(1,:));
-fprintf(FID, '& \\multicolumn{5}{c}{A. Wealth Persistence} \\\\ \n \\cline{2-6} \n');
-fprintf(FID, 'United States  & 0.67  & 0.47  &  0.45 & 0.50  & 0.71  \\\\ \n');
+fprintf(FID, '& \\multicolumn{5}{c}{B. Wealth Persistence} \\\\ \n \\cline{2-6} \n');
 fprintf(FID, 'Benchmark      & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Table9variables(2,:));
 fprintf(FID, '\\hline \n \\end{tabular*} \n');
 fprintf(FID, '\\begin{minipage}[t]{1.00\\textwidth}{\\baselineskip=.5\\baselineskip \\vspace{.3cm} \\footnotesize{ \n');
-fprintf(FID, 'Note: Based on %d simulations. \\\\ \n', NSimulations);
+fprintf(FID, 'Note: Computed from the stationary agent distribution. \\\\ \n');
 fprintf(FID, '}} \\end{minipage}');
 fclose(FID);
+
+% Keep the benchmark statistics, Tables 13-15 (doPart(2)) report them alongside the economy without estate taxes
+Table6variables=gather(Table6variables); Table7variables=gather(Table7variables); Table9variables=gather(Table9variables);
+save ./SavedOutput/CDGRR2003_BenchmarkTables.mat Table6variables Table7variables Table9variables Benchmark_KY
 
 %% Take a look at a few things
 
@@ -376,217 +432,158 @@ fclose(FID);
 
 
 
-%% Finished Actual Replication, now do some extra things
-% save ./SavedOutput/CDGRR2003precalib.mat
-load ./SavedOutput/CDGRR2003precalib.mat
+end % end of doPart(1)
 
 
-%% Comparison of Calibrations
-% The following shows how to use the VFI Toolkit to implement a calibration of this kind. However because the original weights assigned to each
-% moment in CDGRR2003 have been lost to the sands of time this will not actually return the parameter values in CDGRR2003, nor should it be expected to.
+if doPart(2)==1 % doPart(2): no estate tax (Section VI), Tables 13-15
+%% A Policy Experiment: Abolishing Estate Taxation
+% Same fundamentals as the benchmark, including the values of government expenditures G and of transfers (omega), and the
+% progressive part of the income tax function (a0,a1,a2). Estates are not taxed (tauE=0), and the proportional part of the
+% income tax function, a3, adjusts so that the government budget balances. So the general eqm is on r and a3, with G at its benchmark value.
+load ./SavedOutput/CastanedaDiazGimenezRiosRull2003.mat Params % the benchmark, including the general eqm G
+load ./SavedOutput/CDGRR2003_BenchmarkTables.mat Table6variables Table7variables Table9variables % the benchmark statistics
+Benchmark_Table6variables=Table6variables;
+Benchmark_Table7variables=Table7variables;
+Benchmark_Table9variables=Table9variables;
 
-% Ordering of following is unimportant. (25 params)
-CalibParamNames={'beta','sigma2','chi','G','phi1','phi2','omega','a2','zlowerbar','tauE','e2','e3','e4',...
-    'Gamma_ee_12','Gamma_ee_13','Gamma_ee_14',...
-    'Gamma_ee_21','Gamma_ee_23','Gamma_ee_24',...
-    'Gamma_ee_31','Gamma_ee_32','Gamma_ee_34',...
-    'Gamma_ee_41','Gamma_ee_42','Gamma_ee_43'};
-% Additionally 'r' and 'a3' are determined by the general eqm conditions, rather than the calibration.
+Params.tauE=0; % no estate tax
 
-% 27 calibration targets
-% Following is full list of them by category, below that we set them up
-% Macro Aggregates, 3 targets: 
-%      CapitalOutputRatio,GovExpenditureToOutputRatio,TransfersToOutputRatio,
-% Estate Taxation, 2 targets:
-%      EstateTaxRevenueAsFractionOfGDP, zlowerbarMinus10timesAverageIncome
-% Allocation of Time and Consumption, 3 targets:
-%      ShareOfDisposableTimeAllocatedToMarket,EffectiveTaxRateOnAverageHHIncome,
-%      RatioOfCoeffOfVarForConsumptionToCoeffOfVarForHoursWorked
-% Life-Cycle Profile of Earnings, 1 target:
-%      RatioOfEarningsOldtoYoung
-% Intergenerational Transmission of Earnings Ability, 1 target:
-%      CrossSectionalCorrelationOfIncomeBetweenFathersAndSons
-% Earnings and Wealth Inequality, 18 targets
-%      EarningsGini, WealthGini,
-%      EarningsQuintileSharesAsFraction, WealthQuintileSharesAsFraction,
-%      EarningsTopSharesAsFraction,WealthTopSharesAsFraction
+GEPriceParamNames_NoET={'r','a3'};
 
-%% Create TargetMoments (the data values of the targets)
-% B.2 Macroeconomic Aggregates
-TargetMoments.CustomModelStats.CapitalOutputRatio=3.13;
-% EstimationTargets.CapitalIncomeShare=0.376;
-% Params.theta=0.376; % Follows immediately from CapitalIncomeShare
-% EstimationTargets.InvestmentToOutputRatio=0.186;
-% Params.delta=0.0594; % Follows immediately from delta=I/K in stationary general eqm; hence delta=(I/Y)/(K/Y)
-TargetMoments.CustomModelStats.GovExpenditureToOutputRatio=0.202;
-TargetMoments.CustomModelStats.TransfersToOutputRatio=0.049;
-
-% B.3 Allocation of Time and Consumption
-% Params.elle=3.2;
-TargetMoments.CustomModelStats.ShareOfDisposableTimeAllocatedToMarket=0.3;
-TargetMoments.CustomModelStats.RatioOfCoeffOfVarForConsumptionToCoeffOfVarForHoursWorked=3.0;
-% Params.sigma1=1.5; % Based on literature on risk aversion
-
-% B.4 The Age Structure of the Population
-% EstimationTargets.ExpectedDurationOfWorkingLife=45;
-% EstimationTargets.ExpectedDurationOfRetirement=18;
-% These lead us directly to
-% Params.p_eg=0.022; % Note: 1/p_eg=45
-% Params.p_gg=0.934; % Note: 1/(1-p_gg)=15 % Not the 18 that it should be.
-% [Follows from theoretical results on 'survival analysis': the expected duration of process with constant-hazard-rate lambda is 1/lambda. 
-% Here p_eg and (1-p_gg) are the hazard rates. See, e.g., example on middle of pg 3 of http://data.princeton.edu/wws509/notes/c7.pdf ]
-
-% B.5 Life-Cycle Profile of Earnings
-% RatioOfEarningsOldtoYoung: ratio of average earnings for households
-% between ages of 41 & 60 to average earnings of households between ages of 21 & 40.
-TargetMoments.CustomModelStats.RatioOfEarningsOldtoYoung=1.303;
-
-% B.6 The Intergenerational Transmission of Earnings Ability
-TargetMoments.CustomModelStats.CrossSectionalCorrelationOfIncomeBetweenFathersAndSons=0.4;
-
-% B.7 Income Taxation
-% Params.a0=0.258;
-% Params.a1=0.768;
-TargetMoments.CustomModelStats.EffectiveTaxRateOnAverageHHIncome=0.0762;
-% The 'EffectiveTaxRateOnAverageHHIncome' is not reported in Castañeda, Diaz-Gimenez, & Rios-Rull (2003). 
-% The number used here is 
-% According to the 1998 Economic Report of the President, Table B80, revenue from 'Individual Income Taxes' in 1992 was $476 billion.
-% According to the 1998 Economic Report of the President, Table B1, GDP in 1992 was $6244.4 billion
-% So use 0.0762=476/6224 as target.
-% Alternatively,
-% According to the 1998 Economic Report of the President, Table B80, total federal revenue in 1992 was $1091.3 billion.
-% So use 0.1748=1091/6224 as target.
-% Note that this is ratio of aggregate totals, rather than strictly being the mean 
-% effective rate on average income HH which would be a cross-sectional concept.
-% According to the 1992 Survey of Consumer Finances the average HH income was $58916 (pg 837 of CDGRR2003)
-% EstimationTargets: government budget balance
-% EstimationTargets.GovernmentBudgetBalance=0; % This is a General Eqm
-% Condition, so no need to repeat it here.
-
-% B.8 Estate Taxation
-% Params.zlowerbar=10*AverageIncome;
-TargetMoments.CustomModelStats.zlowerbarMinus10timesAverageIncome=0;
-TargetMoments.CustomModelStats.EstateTaxRevenueAsFractionOfGDP=0.002;
-
-% B.9 Normalization
-% Params.e1=1; % Based on my own experience with variants of this model you are actually
-% better of normalizing Params.e2=1 than Params.e1=1, but as this is a
-% replication I follow them exactly.
-% Normalize the diagonal elements of Gamma_ee (ie., Gamma_ee_11,
-% Gamma_ee_22, Gamma_ee_33, Gamma_ee_44). Choose these as simply setting,
-% e.g., Gamma_ee_11=1-Gamma_ee_12-Gamma_ee_13-Gamma_ee_14 is unlikely to
-% lead us to a negative value of Gamma_ee_11. Thus in terms of maintaining
-% the constraints on Gamma_ee (all elements between zero and one, rows sum
-% to one) required for it to be a transition matrix, we are less likely to
-% be throwing out parameter vectors when estimating because they failed to
-% meet these constraints. This is just a numerical trick that works well in
-% practice as we 'know' that most of the weight of the transition matrix is
-% on the diagonal.
-% Note that this normalization of the diagonal elements of Gamma_ee is
-% actually hard-coded into the how we have written the codes that create
-% the transition matrix.
-% Note also that paper does not actually specify which elements of Gamma_ee were normalized.
-
-% B.10 The Distributions of Earnings and Wealth
-TargetMoments.AllStats.Earnings.Gini=0.63;
-TargetMoments.AllStats.Wealth.Gini=0.78;
-TargetMoments.CustomModelStats.EarningsQuintileSharesAsFraction=[-0.004,0.0319, 0.1249, 0.2333, 0.6139]; % Quintiles: Bottom to Top
-TargetMoments.CustomModelStats.WealthQuintileSharesAsFraction=[-0.0039, 0.0174, 0.0572, 0.1343, 0.7949];
-TargetMoments.CustomModelStats.EarningsTopSharesAsFraction=[0.1238,0.1637,0.1476]; % 90-95, 95-99, 99-100.
-TargetMoments.CustomModelStats.WealthTopSharesAsFraction=[0.1262,0.2395,0.2955]; % 90-95, 95-99, 99-100.
-
-% The Pension Function
-% Castañeda, Diaz-Gimenez, & Rio-Rull (2003) do not describe the
-% calibration of omega(s). From Table 3 we have that 
-% Params.omega=0.8;
-% suggesting the idea was to target the replacement rate.
-% Actually this is covered by 'Transfers to Output Ratio' as being a target.
-
-%% Settings for caliboptions
-
-% Set some bounds on the parameters being calibrated, this is mostly about
-% the probabilities in Gamma as they must obviously all remain in 0 to 1
-% (although I restrict them more tightly than this).
-caliboptions.constrainAtoB={'beta',...
-    'Gamma_ee_12','Gamma_ee_13','Gamma_ee_14',...
-    'Gamma_ee_21','Gamma_ee_23','Gamma_ee_24',...
-    'Gamma_ee_31','Gamma_ee_32','Gamma_ee_34',...
-    'Gamma_ee_41','Gamma_ee_42','Gamma_ee_43'};
-caliboptions.constrainAtoBlimits.beta=[0.8,0.99]; % Reasonable range for discount rate.
-caliboptions.constrainAtoBlimits.beta=[0.8,0.99]; % Is a probability/fraction, so must be 0 to 1
-caliboptions.constrainAtoBlimits.beta=[0.8,0.99]; % Reasonable range for discount rate.
-% Note: The setup of Gamma, means we think most of the mass should remain
-% on the diagonal. So we will limit the off-diagonals to smaller probabilites.
-caliboptions.constrainAtoBlimits.Gamma_ee_12=[0,0.3]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrainAtoBlimits.Gamma_ee_13=[0,0.2]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrainAtoBlimits.Gamma_ee_14=[0,0.2]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrainAtoBlimits.Gamma_ee_21=[0,0.3]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrainAtoBlimits.Gamma_ee_23=[0,0.3]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrainAtoBlimits.Gamma_ee_24=[0,0.3]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrainAtoBlimits.Gamma_ee_31=[0,0.3]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrainAtoBlimits.Gamma_ee_32=[0,0.3]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrainAtoBlimits.Gamma_ee_34=[0,0.3]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrainAtoBlimits.Gamma_ee_41=[0,0.3]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrainAtoBlimits.Gamma_ee_42=[0,0.3]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrainAtoBlimits.Gamma_ee_43=[0,0.3]; % Must be between 0 & 1 as is a probability.
-caliboptions.constrain0to1={'phi1','phi2'}; % These must both be 0 to 1 as they are 'probabilities' used to reweight the transition probabilities
-% We also want to constrain r, which is in GEPriceParamNames, not in
-% CalibPriceNames, so it has to be done via heteroagentoptions
-heteroagentoptions.constrainAtoB={'r'};
-heteroagentoptions.constrainAtoBlimits.r=[0,0.15]; % Seems reasonable range for interest rate.
-
-
-% By default the weights are as follows, I include them just so it is
-% obvious how you would overwrite them
-caliboptions.weights=ones(1,28);
-heteroagentoptions.multiGEweights=ones(1,length(fieldnames(GeneralEqmEqns)));
-caliboptions.relativeGEweight=10;
-
-% % By default the VFI Toolkit weights each of the targets equally (with a
-% % value of 1). You can manually increase or decrease these weights as follows.
-% caliboptions.TargetWeights.CapitalIncomeRatio=20;
-% % EstimationTargets.TargetWeights.GovernmentBudgetBalance=100; % This is one of the general eqm conditions, so by 
-%       % default it gets a weight of 100 when we are using the (default) 'joint-fixed-pt' estimation algorithm.
-% % Targets include an excess of inequality stats, so decrease slightly the weights given to these.
-% caliboptions.TargetWeights.EarningsQuintileSharesAsFraction=0.8;
-% % estimationoptions.TargetWeights.EarningsTopSharesAsFraction=1; % 90-95, 95-99, 99-100.
-% caliboptions.TargetWeights.WealthQuintileSharesAsFraction=0.8;
-% caliboptions.TargetWeights.WealthTopSharesAsFraction=1.5; % Increased these as they are important part of the purpose of model, and were otherwise being ignored during the calibration (in earlier runs)
-% % The data and link to model are not strongest for the following two, so I give them lower weights.
-% caliboptions.TargetWeights.RatioOfEarningsOldtoYoung=0.7;
-% caliboptions.TargetWeights.CrossSectionalCorrelationOfIncomeBetweenFathersAndSons=0.7;
-% % An early estimation attempt ended up going off-track and making almost nobody work. Following makes the fraction of time worked estimation target important.
-% caliboptions.TargetWeights.ShareOfDisposableTimeAllocatedToMarket=10;
-
-%% Set up CustomModelStats
-caliboptions.CustomModelStats=@(V,Policy,StationaryDist,Parameters,FnsToEvaluate,n_d,n_a,n_z,d_grid,a_grid,z_grid,pi_z,caliboptions,vfoptions,simoptions)...
-    CDGRR2003_CustomModelStats(V,Policy,StationaryDist,Parameters,FnsToEvaluate,n_d,n_a,n_z,d_grid,a_grid,z_grid,pi_z,caliboptions,vfoptions,simoptions);
-
-%% Before estimation we need to set some things back to what they were for underlying model
-clear FnsToEvaluate
-FnsToEvaluate.K = @(h,kprime,k,s) k; %K
+FnsToEvaluate=struct(); % clear out what was previously
+FnsToEvaluate.K = @(h,kprime,k,s) k; % K
 FnsToEvaluate.L = @(h,kprime,k,s,e1,e2,e3,e4) h*(e1*(s==1)+e2*(s==2)+e3*(s==3)+e4*(s==4)); % Efficiency hours worked: L
 FnsToEvaluate.IncomeTaxRevenue = @(h,kprime,k,s,J,r,theta,delta,omega,e1,e2,e3,e4,a0,a1,a2,a3) CDGRR2003_IncomeTaxRevenueFn(h,kprime,k,s,J,r,theta,delta,omega,e1,e2,e3,e4,a0,a1,a2,a3);
 FnsToEvaluate.Pensions = @(h,kprime,k,s,J,omega) omega*(s>J); % If you are retired you earn pension omega (otherwise it is zero).
-FnsToEvaluate.EstateTaxRevenue  = @(h,kprime,k,s,J,p_gg,zlowerbar,tauE) (s>J)*(1-p_gg)*tauE*max(kprime-zlowerbar,0); % If you are retired: the probability of dying times the estate tax you would pay
+FnsToEvaluate.EstateTaxRevenue  = @(h,kprime,k,s,J,p_gg,zlowerbar,tauE) (s>J)*(1-p_gg)*tauE*max(kprime-zlowerbar,0); % (is zero, as tauE=0)
 
-FnsToEvaluate.Earnings = @(h,kprime,k,s,w,e1,e2,e3,e4) w*h*(e1*(s==1)+e2*(s==2)+e3*(s==3)+e4*(s==4)); 
-FnsToEvaluate.Wealth = @(h,kprime,k,s) k; % This duplicates K, but makes things easier to read as I can use 'K' in general eqm eqns and 'Wealth' in calibration targets [runtime loss is minor]
+heteroagentoptions.verbose=1;
+[p_eqm_NoET,GECondns_NoET]=HeteroAgentStationaryEqm_InfHorz(n_d, n_a, n_z, 0, pi_z, d_grid, a_grid, z_grid, ReturnFn, FnsToEvaluate, GeneralEqmEqns, Params, DiscountFactorParamNames, [], [], [], GEPriceParamNames_NoET,heteroagentoptions, simoptions, vfoptions);
 
+Params.r=p_eqm_NoET.r;
+Params.a3=p_eqm_NoET.a3;
+Params.w=(1-Params.theta)*(((Params.r+Params.delta)/(Params.theta))^(Params.theta/(Params.theta-1)));
 
-%% Do the actual calibration
+[V, Policy]=ValueFnIter_InfHorz(n_d, n_a, n_z, d_grid, a_grid, z_grid, pi_z, ReturnFn, Params, DiscountFactorParamNames, [], vfoptions);
+StationaryDist=StationaryDist_InfHorz(Policy,n_d,n_a,n_z,pi_z,simoptions, Params);
+% Check the mass near the top of the wealth grid
+massbyk=gather(sum(reshape(StationaryDist,[n_a,n_z]),2));
+fprintf('No estate tax: largest wealth grid point with mass above 1e-9 is %8.2f (grid max %8.2f); mass on the top 10 grid points is %8.2e \n',a_grid(find(massbyk>1e-9,1,'last')),a_grid(end),sum(massbyk(end-9:end)))
 
-% Note: This calibration is kind of silly as just two moments,
-% RatioOfEarningsOldtoYoung and CrossSectionalCorrelationOfIncomeBetweenFathersAndSons
-% take 99% of the runtime. They both depend on NSims simulations,
-Params.NSims=1e5;
-% If you reduce this number the codes run way faster.
+save ./SavedOutput/CastanedaDiazGimenezRiosRull2003_NoEstateTax.mat p_eqm_NoET Params GECondns_NoET a_grid V Policy StationaryDist
 
-[CalibParams,calibsummary]=CalibrateBIHAModel(CalibParamNames,TargetMoments,n_d,n_a,n_z,d_grid, a_grid, z_grid, pi_z, ReturnFn, Params, DiscountFactorParamNames, [], GEPriceParamNames, FnsToEvaluate, GeneralEqmEqns, heteroagentoptions, caliboptions, vfoptions,simoptions);
+fprintf('No estate tax: general eqm r=%8.4f, a3=%8.4f (benchmark a3=0.144) \n', Params.r, Params.a3)
 
-save ./SavedOutput/Calib/CDGRR2003_Calib1.mat CalibParams calibsummary
+% Statistics of Table 13 (same as Table 6)
+FnsToEvaluate=struct(); % clear out what was previously
+FnsToEvaluate.K = @(h,kprime,k,s) k; %K
+FnsToEvaluate.I = @(h,kprime,k,s,delta) kprime-k*(1-delta); % I
+FnsToEvaluate.L = @(h,kprime,k,s,e1,e2,e3,e4) h*(e1*(s==1)+e2*(s==2)+e3*(s==3)+e4*(s==4)); % Efficiency hours worked: L
+FnsToEvaluate.H = @(h,kprime,k,s) h; % H
+FnsToEvaluate.IncomeTaxRevenue = @(h,kprime,k,s,J,r,theta,delta,omega,e1,e2,e3,e4,a0,a1,a2,a3) CDGRR2003_IncomeTaxRevenueFn(h,kprime,k,s,J,r,theta,delta,omega,e1,e2,e3,e4,a0,a1,a2,a3);
+FnsToEvaluate.Pensions = @(h,kprime,k,s,J,omega) omega*(s>J); % If you are retired you earn pension omega (otherwise it is zero).
+FnsToEvaluate.EstateTaxRevenue  = @(h,kprime,k,s,J,p_gg,zlowerbar,tauE) (s>J)*(1-p_gg)*tauE*max(kprime-zlowerbar,0); % (is zero, as tauE=0)
+FnsToEvaluate.Consumption = @(h,kprime,k,s,J,r,theta,delta,omega,e1,e2,e3,e4,a0,a1,a2,a3) CDGRR2003_ConsumptionFn(h,kprime,k,s,J,r,theta,delta,omega,e1,e2,e3,e4,a0,a1,a2,a3);
+AllStats=EvalFnOnAgentDist_AllStats_InfHorz(StationaryDist, Policy, FnsToEvaluate, Params, [], n_d, n_a, n_z, d_grid, a_grid, z_grid, simoptions);
 
+Y=(AllStats.K.Mean^Params.theta)*(AllStats.L.Mean^(1-Params.theta));
 
+Table13variables=zeros(1,9);
+Table13variables(1)=AllStats.K.Mean/Y; % K/Y
+Table13variables(2)=100*AllStats.I.Mean/Y; % I/Y as %age
+Table13variables(3)=100*(AllStats.IncomeTaxRevenue.Mean+AllStats.EstateTaxRevenue.Mean-AllStats.Pensions.Mean)/Y; % G/Y  as %age
+Table13variables(4)=100*AllStats.Pensions.Mean/Y; % Tr/Y  as %age
+Table13variables(5)=100*AllStats.EstateTaxRevenue.Mean/Y; % T_E/Y  as %age
+Table13variables(6)=100*AllStats.H.Mean/Params.elle; % h  as %age
+Table13variables(7)=gather((AllStats.Consumption.StdDeviation/AllStats.Consumption.Mean)/(AllStats.H.StdDeviation/AllStats.H.Mean)); % ratio of coefficients of variation
 
+NSimulations=1e6;
+Gamma=pi_z;
+% Ratio of earnings of 40 year olds to 20 year olds (simulated, as for Table 6)
+tic;
+Table13variables(8)=CDGRR2003_RatioEarningsOldYoung(NSimulations, StationaryDist, Policy, Params, simoptions, n_d,n_a,n_z, d_grid,a_grid,z_grid, Gamma);
+ratiotime_NoET=toc
+% Intergenerational correlation coefficient (simulated, as for Table 6)
+tic;
+Table13variables(9)=CDGRR2003_IntergenerationalEarnings(NSimulations,StationaryDist, Policy, Params, simoptions, n_d,n_a,n_z,d_grid,a_grid,z_grid, Gamma);
+intergentime_NoET=toc
 
+% Change in output and capital from abolishing estate taxation (the paper, Section VI, reports +0.35% for output and +0.87% for capital)
+load ./SavedOutput/CDGRR2003_BenchmarkTables.mat Benchmark_KY
+fprintf('No estate tax: change in output %8.2f percent, change in capital %8.2f percent (relative to benchmark) \n', 100*(Y/Benchmark_KY(2)-1), 100*(gather(AllStats.K.Mean)/Benchmark_KY(1)-1))
 
+% Statistics of Table 14 (same as Table 7)
+Table14variables=nan(2,9);
+Table14variables(1,1)=AllStats.L.Gini;
+Table14variables(1,2:6)=100*(AllStats.L.LorenzCurve([20,40,60,80,100])-[0;AllStats.L.LorenzCurve([20,40,60,80])]);
+Table14variables(1,7:9)=100*(AllStats.L.LorenzCurve([95,99,100])-AllStats.L.LorenzCurve([90,95,99]));
+Table14variables(2,1)=AllStats.K.Gini;
+Table14variables(2,2:6)=100*(AllStats.K.LorenzCurve([20,40,60,80,100])-[0;AllStats.K.LorenzCurve([20,40,60,80])]);
+Table14variables(2,7:9)=100*(AllStats.K.LorenzCurve([95,99,100])-AllStats.K.LorenzCurve([90,95,99]));
+Table14variables=gather(Table14variables);
+
+% Statistics of Table 15 (same as Table 9)
+FnsToEvaluate3=struct();
+FnsToEvaluate3.L=FnsToEvaluate.L;
+FnsToEvaluate3.K=FnsToEvaluate.K;
+simoptions.transprobs={'L','K'};
+simoptions.timehorizons=5; % 5 period transitions
+simoptions.transprobquantiles=5; % number of quantiles to use when calculating transition probabilities
+CorrTransProbs=EvalFnOnAgentDist_AutoCorrTransProbs_InfHorz(StationaryDist,Policy,FnsToEvaluate3,Params,[],n_d,n_a,n_z,d_grid,a_grid,z_grid,pi_z,simoptions);
+Table15variables=zeros(2,5);
+for ii=1:5
+    Table15variables(1,ii)=gather(CorrTransProbs.L.tperiods5.TransitionProbs(ii,ii)); % Probability of staying in same quintile, hence ii-ii entry.
+    Table15variables(2,ii)=gather(CorrTransProbs.K.tperiods5.TransitionProbs(ii,ii));
+end
+
+save ./SavedOutput/CDGRR2003_NoEstateTaxTables.mat Table13variables Table14variables Table15variables
+
+%Table 13
+FID = fopen('./SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table13.tex', 'w');
+fprintf(FID, 'Targeted Macroeconomic Ratios and Aggregates in the Model Economies \\\\ \n');
+fprintf(FID, '\\begin{tabular*}{1.00\\textwidth}{@{\\extracolsep{\\fill}}lccccccccc} \n \\hline \\hline \n');
+fprintf(FID, ' & $K/Y$ & $I/Y$ & $G/Y$ & $Tr/Y$ & $T_E/Y$ & $mean(h)$ & $CV_C/CV_H$ & $e_{40/20}$ & $\\rho(f,s)$ \\\\ \n \\hline \n');
+fprintf(FID, ' Benchmark      & %8.2f & %8.1f\\%% & %8.1f\\%% & %8.1f\\%% & %8.2f\\%% & %8.1f\\%% & %8.2f & %8.2f & %8.2f \\\\ \n', Benchmark_Table6variables);
+fprintf(FID, ' No estate tax  & %8.2f & %8.1f\\%% & %8.1f\\%% & %8.1f\\%% & %8.2f\\%% & %8.1f\\%% & %8.2f & %8.2f & %8.2f \\\\ \n', Table13variables);
+fprintf(FID, '\\hline \\hline \n \\end{tabular*} \n');
+fprintf(FID, '\\begin{minipage}[t]{1.00\\textwidth}{\\baselineskip=.5\\baselineskip \\vspace{.3cm} \\footnotesize{ \n');
+fprintf(FID, 'Note: See note to Table 6. \n');
+fprintf(FID, '}} \\end{minipage}');
+fclose(FID);
+
+% Table 14
+FID = fopen('./SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table14.tex', 'w');
+fprintf(FID, 'Distributions of Earnings and Wealth in the Model Economies (\\%%) \\\\ \n');
+fprintf(FID, '\\begin{tabular*}{1.00\\textwidth}{@{\\extracolsep{\\fill}}lccccccccc} \n \\hline \\hline \n');
+fprintf(FID, '& & & & & & & \\multicolumn{3}{c}{(TOP GROUPS} \\\\ \n');
+fprintf(FID, '& & \\multicolumn{5}{c}{QUINTILE} & \\multicolumn{3}{c}{(Percentile)} \\\\ \\cline{3-7} \\cline{8-10} \n');
+fprintf(FID, 'ECONOMY        & GINI  & First  & Second & Third & Fourth & Fifth & 90th-95th & 95th-99th & 99th-100th \\\\ \n \\hline \n');
+fprintf(FID, '& \\multicolumn{9}{c}{A. Distribution of Earnings} \\\\ \n \\cline{2-10} \n');
+fprintf(FID, ' Benchmark     & %8.2f & %8.2f  & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Benchmark_Table7variables(1,:));
+fprintf(FID, ' No estate tax & %8.2f & %8.2f  & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n \\cline{2-10} \n', Table14variables(1,:));
+fprintf(FID, '& \\multicolumn{9}{c}{B. Distribution of Wealth} \\\\ \n \\cline{2-10} \n');
+fprintf(FID, ' Benchmark     & %8.2f & %8.2f  & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Benchmark_Table7variables(2,:));
+fprintf(FID, ' No estate tax & %8.2f & %8.2f  & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Table14variables(2,:));
+fprintf(FID, '\\hline \n \\end{tabular*} \n');
+fclose(FID);
+
+%Table 15
+FID = fopen('./SavedOutput/LatexInputs/CastanedaDiazGimenezRiosRull2003_Table15.tex', 'w');
+fprintf(FID, 'Earnings and Wealth Persistence in the Model Economies: Fractions of Households That Remain in the Same Quintile after Five Years \\\\ \n');
+fprintf(FID, '\\begin{tabular*}{1.00\\textwidth}{@{\\extracolsep{\\fill}}lccccc} \n \\hline \\hline \n');
+fprintf(FID, ' & \\multicolumn{5}{c}{QUINTILE} \\\\ \n');
+fprintf(FID, 'ECONOMY & First  & Second & Third & Fourth & Fifth \\\\ \n \\hline \n');
+fprintf(FID, '& \\multicolumn{5}{c}{A. Earnings Persistence} \\\\ \n \\cline{2-6} \n');
+fprintf(FID, 'Benchmark      & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Benchmark_Table9variables(1,:));
+fprintf(FID, 'No estate tax  & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Table15variables(1,:));
+fprintf(FID, '& \\multicolumn{5}{c}{B. Wealth Persistence} \\\\ \n \\cline{2-6} \n');
+fprintf(FID, 'Benchmark      & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Benchmark_Table9variables(2,:));
+fprintf(FID, 'No estate tax  & %8.2f & %8.2f & %8.2f & %8.2f & %8.2f \\\\ \n', Table15variables(2,:));
+fprintf(FID, '\\hline \n \\end{tabular*} \n');
+fclose(FID);
+
+end % end of doPart(2)
+
+%% End of run
+fprintf('CastanedaDiazGimenezRiosRull2003: run finished (doPart=%s)\n',mat2str(doPart))
+diary off
