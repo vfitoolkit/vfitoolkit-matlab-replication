@@ -1,0 +1,21 @@
+DeNardiFrenchJones2010: theta,k excluded (estimation started at DFJ values and did not move; flat objective)
+GuerrieriLorenzoni2017: only Table 1 (calibrated beta, psi, benefit); B and phi excluded (different units). Paper is mostly figures.
+Huggett1993: original Table 2 r at -2 read as -23.0 (digit illegible in scan)
+HopenhaynRogerson1993: Table 4 compares rows at different productivity grid points (z differs slightly); first row NaN in replication, excluded.
+HubbardSkinnerZeldes1994: Table 3 (Euler-equation regressions) excluded: replication coefficients are 0/NaN. Original certain-lifespan rows are identical across gamma in the published table.
+ImrohorogluImrohorogluJoines1995: original Table 5 theta=0.5, beta=0.98 K/Q printed 3.616, read as 2.616 (obvious misprint).
+KulishKentSmith2010: replication steady-state tables do not vary with n, and labour-share values are far below original — replication appears not to have converged/implemented these tables.
+RestucciaUrrutia2004: original Table 7 is a low-resolution scan; values transcribed with some uncertainty. Replication Table 7 omits the log-earnings correlation row.
+Guvenen2007: Table 2 col (1) excluded (parameters). 'Paper' values for consumption-inequality rise are read off the paper's figures, as reported in the replication's Table 3.
+HuggettVenturaYaron2006: Table 6 original is non-parametric case, replication shows parametric case (as presented in the replication). Table 1 parameters excluded.
+HuggettVenturaYaron2011: uses the replication's own calibration (main tables), not the appendix tables at HVY2011's published parameters.
+Kaplan2012: E[phi] excluded (different scale); beta compared although K2012 calibrates it and the replication estimates it; measurement-error variances in Tables 5/6 excluded (labels not comparable / original zero).
+LaunWallenius2015: no comparable result tables (only Table 4 parameters; results are figures) — no metric.
+StoreslettenTelmerYaron2004: paper has no tables; headline numbers quoted in the replication text (from STY2004's text/figures) are used instead. Not strictly comparable with the table-based metric.
+AcemogluShimer2000: policy inputs (benefit level, duration) excluded; Section 4.5 numbers are those the replication quotes from the paper's text. Original Table 6 No-UI leisure 0.862 is presumably a misprint but is kept.
+AlvarezVeracierto2001: entries are mostly indices normalised to 100, so percentage differences are small by construction; the laissez-faire column of index rows (=100 by definition) and the exogenous job-finding rate are excluded.
+Bruggemann2021: Data/Target columns excluded; optimal top tax rates (60/57) taken from text.
+CastanedaDiazGimenezRiosRull2003: parameter tables (Tables 3-4) excluded; stationary distribution of Table 5 kept.
+ConesaKitaoKrueger2009: benchmark row of Table 6 (normalised to 1) excluded; optimal tax parameters added; replication's own optimum is compared (not the 'at CKK's taxes' column).
+Hansen1985: US data columns, simulation standard errors and corr(output,output)=1 excluded.
+DiazGimenezPrescottAlvarezFitzgerald1992: replication notes that the paper mis-describes the steady-state welfare measure, which likely explains the large Table 8 gaps.

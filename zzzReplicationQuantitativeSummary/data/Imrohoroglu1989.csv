@@ -1,0 +1,15 @@
+table,item,original,replication
+Table1,s1.5|PerfIns,0.08,0.051
+Table1,s1.5|Storage,0.3,0.102
+Table1,s6.2|PerfIns,0.3,0.065
+Table1,s6.2|Storage,1.5,0.268
+Table2,borrowed|Intermed,0.48,0.614
+Table2,borrowed|Storage,0.0,-0.0
+Table2,stored|Intermed,0.22,-0.437
+Table2,stored|Storage,2.4,2.346
+Table2,saved|Intermed,0.7,0.177
+Table2,saved|Storage,2.4,2.346
+Table2,income|Intermed,0.94,0.934
+Table2,income|Storage,0.94,0.94
+Table2,consumption|Intermed,0.935,0.934
+Table2,consumption|Storage,0.94,0.94

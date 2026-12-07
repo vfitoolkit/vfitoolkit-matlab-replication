@@ -1,0 +1,7 @@
+table,item,original,replication
+Text,beta_bench,0.962,0.9547
+Text,r_bench,0.04,0.0391
+Text,varlogc_retirement,0.65,0.66
+Text,beta_halfwealth,0.933,0.8827
+Text,rho_matching_data_rise,0.91,0.935
+Text,rho_peak,0.98,1.0
