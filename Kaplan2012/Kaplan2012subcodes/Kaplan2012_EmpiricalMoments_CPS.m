@@ -7,7 +7,10 @@
 % Expects in the workspace:
 %   fulldataload  (1x3 vector; element 3: 2 = re-pull the extract from
 %                 IPUMS (needs ipums_api_key), <=1 = load the cached
-%                 CPSdata.mat and rebuild only the moments)
+%                 CPSdata.mat and rebuild only the moments; if that cache
+%                 is missing or was made by an older ImportCPSdata, it is
+%                 first rebuilt by re-parsing the saved extract
+%                 ./Data/CPS/ipums_cps_20261108_174056)
 %
 % Produces in the workspace:
 %   TargetMoments_CPS  struct of moments, ready to be merged into the
@@ -15,10 +18,12 @@
 %
 % Side files written:
 %   ./Data/CPSdata.mat   (struct from ImportCPSdata)
+%   ./SavedOutput/Kaplan2012_CPSFigure3.mat   (Kaplan's Figure 3 series)
 %
-% Required IPUMS-CPS variables (see header instructions in Kaplan2012.m):
+% Required IPUMS-CPS variables:
 %   YEAR, ASECFLAG, ASECWT, WKSWORK1, UHRSWORKLY,
-%   SEX, AGE, EDUC
+%   SEX, AGE, EDUC (moments), and
+%   MARST, NCHILD, LABFORCE, EMPSTAT, OWNERSHP, RACE (Figure 3)
 
 %% IPUMS CPS data import
 % Public Use Microdata of the CPS. Uses survey years 1976-2008.
@@ -68,10 +73,26 @@ if fulldataload(3)==2
                   'SEX','AGE','EDUC', ...
                   'MARST','NCHILD','LABFORCE','EMPSTAT','OWNERSHP','RACE'};
     CPSdata = getIPUMSdata(ipums_api_key, 'cps', cpsVarList, 1976, 2008, ...
-                           'asec', 1, './Data/CPS/');
+                           'asec', 1, './Data/CPS/', [], struct('datatype','rawdata'));
     save ./Data/CPSdata.mat CPSdata
 else
-    load ./Data/CPSdata.mat
+    % Use the cached parse ./Data/CPSdata.mat only if it was made by the
+    % current ImportCPSdata (which records .datatype; older parses let a
+    % blank field shift its neighbours and ignored implied decimals).
+    % Otherwise re-parse the saved extract (no IPUMS key or internet needed)
+    % and replace the cache.
+    usecache=0;
+    if exist('./Data/CPSdata.mat','file')==2
+        load ./Data/CPSdata.mat CPSdata
+        if isfield(CPSdata,'datatype') && strcmp(CPSdata.datatype,'rawdata')
+            usecache=1;
+        end
+    end
+    if usecache==0
+        fprintf('CPS: re-parsing the saved extract ./Data/CPS/ipums_cps_20261108_174056 (cached CPSdata.mat missing or made by an older ImportCPSdata)\n')
+        CPSdata = ImportCPSdata('./Data/CPS/ipums_cps_20261108_174056', struct('datatype','rawdata'));
+        save ./Data/CPSdata.mat CPSdata
+    end
 end
 
 
@@ -198,7 +219,7 @@ fprintf('CPS moments built (hours QuantileCutoffs/QuantileMeans/LorenzCurve/Gini
 %% Assemble TargetMoments_CPS
 % Field names follow the VFI Toolkit convention
 %   TargetMoments.AgeConditionalStats.<FnsToEvaluateName>.<StatName>
-% with FnsToEvaluateName = 'hoursworked' to match Kaplan2012.m line ~433.
+% with FnsToEvaluateName = 'hoursworked' to match FnsToEvaluate.hoursworked in Kaplan2012.m.
 TargetMoments_CPS = struct();
 TargetMoments_CPS.AgeConditionalStats.hoursworked.QuantileCutoffs = QuantileCutoffs;
 TargetMoments_CPS.AgeConditionalStats.hoursworked.QuantileMeans   = QuantileMeans;

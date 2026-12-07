@@ -133,7 +133,7 @@ if fulldataload(1)==2
 
     % J367082 = the J363542 extract (864 variables, identical values in all 85,536 rows -- checked
     % 2026-11-06) plus the 184 head weeks-unemployed variables of Data/PSID/WeeksUnemployed_VariableList.txt
-    PSIDrawdata=ImportPSIDdata('./Data/PSID/J367082');
+    PSIDrawdata=ImportPSIDdata('./Data/PSID/J367082',struct('datatype','rawdata'));
     % The raw import as a .mat is ~32GB (and nothing downstream reads it), so it is only written when asked
     % for: set savePSIDrawdata=1 in Kaplan2012.m
     if ~exist('savePSIDrawdata','var')

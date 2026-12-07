@@ -19,7 +19,7 @@ addpath('./Kaplan2012subcodes');
 % the toolkit is already on the path.
 if exist('./VFIToolkit-matlab','dir'); addpath(genpath('./VFIToolkit-matlab/')); end
 
-% Which parts to run. The plan is to replicate ALL of Kaplan's estimations, added here part by part;
+% Which parts to run. Parts 3-9 replicate all of Kaplan's estimations (Tables 1, 2, 5 and 6);
 % parts 3-5 use the benchmark model (set usehbar=0 below), parts 6-9 the time-endowment-shock model
 % (usehbar=1) -- each estimation part checks this and errors on a mismatch.
 %   doPart(1): solve the model at the current Params (value fn, stationary
@@ -749,13 +749,16 @@ if doPart(2)==1 % data target moments, estimation targets, setup check, figures 
 %   1 = rebuild panel/regressions/moments from the CACHED survey data
 %       (PSID: re-applies the sample restrictions to
 %       PSIDdata_unrestrictedsample.mat; CEX: CEXdata.mat; CPS:
-%       CPSdata.mat) -- minutes; use after changing moments/panel code.
+%       CPSdata.mat, which is first rebuilt by re-parsing the saved
+%       extract in Data/CPS/ if it was made by an older ImportCPSdata)
+%       -- minutes; use after changing moments/panel code.
 %       PSID and CEX modes 1-2 also save the Table 3 selection counts.
+%       CPS modes 1-2 also save SavedOutput/Kaplan2012_CPSFigure3.mat.
 %   0 = load the frozen SavedOutput/TargetMoments_*.mat (instant; needs
 %       no Data/ folder; use when iterating on the model side)
-fulldataload=[0,0,0]; % PSID, CEX, CPS, respectively. CEX re-merged with the Figure 14 categories on the server 2026-11-09. All frozen TargetMoments_*.mat are current (PSID rebuilt from raw J367082 on 2026-11-07, weeks unemployed added)
-% (data work runs locally; on the server keep these at 0 -- modes 1/2 need the Data/ caches and,
-% for CEX/CPS, FRED/IPUMS network access the compute nodes may not have)
+fulldataload=[0,0,0]; % PSID, CEX, CPS, respectively. CEX re-merged with the Figure 14 categories on the server 2026-11-09. PSID rebuilt from raw J367082 on 2026-11-07 (weeks unemployed added). CPS outputs and Data/CPSdata.mat rebuilt 2026-12-07 with the fixed ImportCPSdata (doPart(2) with fulldataload=[0,0,1]).
+% (modes 1/2 need the Data/ caches; CEX needs FRED and CPS mode 2 needs IPUMS network access, which
+% the compute nodes may not have; CPS mode 1 needs no network)
 
 % PSID head-income Pareto top-coding correction (used in
 % Kaplan2012_EmpiricalMoments_PSID).
@@ -981,7 +984,7 @@ end % doPart(2)
 % p75 wealth). estimstage=1 (set in part 2) builds exactly those targets. The initial guess is the
 % current Params values. Runtime: every objective evaluation is a full solve chain (~2 min) plus the
 % CustomModelStats calls; expect some hundreds of evaluations for lsqnonlin over 6 parameters.
-% Later parts (doPart 4-9, to be written) add Kaplan's remaining estimations column by column.
+% Parts 4-9 do Kaplan's remaining estimations, one column each.
 if doPart(3)==1
     if doPart(2)==0 && cohorteffects==0
         % Part 2 saved everything the estimation needs (if these files are stale -- e.g. the targets or
