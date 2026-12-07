@@ -4,7 +4,7 @@ This file reports, for each paper in this repository, how close the replicated n
 
 ## Metric
 
-Following Kirkby (2022), [*Computational Economics*](https://doi.org/10.1007/s10614-022-10234-w), for every number that appears in both an original table and the corresponding replication table we compute the absolute percentage difference
+Following Kirkby (2022), [*Quantitative Macroeconomics: Lessons Learned from Fourteen Replications*](https://doi.org/10.1007/s10614-022-10234-w), for every number that appears in both an original table and the corresponding replication table we compute the absolute percentage difference
 
     d = 100 × |replication − original| / |original|
 
@@ -15,7 +15,7 @@ Conventions used here:
 - Table labels follow the numbering of the original paper ("Text" or "Sec" means numbers the paper gives in its text).
 - Entries where the original is exactly zero are dropped (d is undefined). Entries that are near zero in the original can still give very large d, so the mean and the maximum are sensitive to a handful of small numbers; the median and the quartiles are more robust.
 - Numbers are as printed (rounded) in the replication pdfs and in the original tables reproduced there, so differences below the last printed digit are not visible.
-- The underlying pairs are in `ReplicationQuantitativeSummary/data/<Paper>.csv` (columns: table, item, original, replication), the per-paper exclusions are in `ReplicationQuantitativeSummary/notes.txt`. The summary can be recomputed from these files using the formula and conventions above.
+- The underlying pairs are in [`data/<Paper>.csv`](./data) (columns: table, item, original, replication), the per-paper exclusions are in [`notes.txt`](./notes.txt). The summary can be recomputed from these files using the formula and conventions above.
 
 For the bright-green rule in the README (at least 90% of entries within 10%, worst case within 50%), the relevant columns are *Within 10%* and *Max*.
 
@@ -25,37 +25,37 @@ All numbers are percentages.
 
 | Paper | N | Mean | Lower quartile | Median | Upper quartile | Max | Within 10% | Within 30% | Comment |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
-| [AcemogluShimer2000](./AcemogluShimer2000) | 316 | 5.7 | 0.0 | 0.0 | 1.1 | 398.0 | 96% | 97%  | |
-| [Aiyagari1994](./Aiyagari1994) | 62 | 9.9 | 0.9 | 2.3 | 6.9 | 296.9 | 87% | 97%  | |
-| [AlvarezVeracierto2001](./AlvarezVeracierto2001) | 233 | 0.8 | 0.0 | 0.2 | 1.2 | 5.3 | 100% | 100% | Mostly indices around 100, so d is small by construction. |
+| [AcemogluShimer2000](../AcemogluShimer2000) | 316 | 5.7 | 0.0 | 0.0 | 1.1 | 398.0 | 96% | 97%  | |
+| [Aiyagari1994](../Aiyagari1994) | 62 | 9.9 | 0.9 | 2.3 | 6.9 | 296.9 | 87% | 97%  | |
+| [AlvarezVeracierto2001](../AlvarezVeracierto2001) | 233 | 0.8 | 0.0 | 0.2 | 1.2 | 5.3 | 100% | 100% | Mostly indices around 100, so d is small by construction. |
 | AuerbachKotlikoff1987 | – | – | – | – | – | – | – | – | No replication pdf in the folder. |
-| [Bruggemann2021](./Bruggemann2021) | 90 | 15.9 | 0.1 | 1.1 | 5.3 | 211.3 | 80% | 90%  | |
-| [CastanedaDiazGimenezRiosRull2003](./CastanedaDiazGimenezRiosRull2003) | 83 | 12.4 | 3.3 | 6.3 | 19.8 | 47.3 | 64% | 84%  | |
-| [ConesaKitaoKrueger2009](./ConesaKitaoKrueger2009) | 53 | 61.2 | 2.6 | 9.3 | 17.6 | 1,191 | 55% | 81%  | |
-| [ConesaKrueger1999](./ConesaKrueger1999) | 66 | 19.7 | 0.0 | 2.3 | 22.9 | 84.3 | 58% | 76%  | |
-| [DeNardiFrenchJones2010](./DeNardiFrenchJones2010) | 55 | 5.8 | 0.7 | 2.1 | 6.3 | 47.6 | 80% | 96%  | |
-| [DiazGimenezPrescottAlvarezFitzgerald1992](./DiazGimenezPrescottAlvarezFitzgerald1992) | 35 | 288.2 | 1.4 | 47.8 | 224.2 | 1,739 | 31% | 43% | Large gaps are the Table 8–9 welfare numbers. |
-| [GourioMiao2010](./GourioMiao2010) | 141 | 4.3 | 0.6 | 1.7 | 3.4 | 57.1 | 89% | 97%  | |
-| [GuerrieriLorenzoni2017](./GuerrieriLorenzoni2017) | 3 | 32.6 | 13.9 | 27.2 | 48.6 | 70.0 | 33% | 67% | Only 3 calibrated parameters; results are figures. |
-| [Guvenen2007](./Guvenen2007) | 20 | 8.4 | 0.0 | 0.8 | 5.2 | 68.6 | 75% | 90% | Includes 4 values read off the paper's figures. |
-| [Hansen1985](./Hansen1985) | 22 | 5.3 | 1.6 | 3.7 | 6.0 | 21.3 | 82% | 100%  | |
-| [HopenhaynRogerson1993](./HopenhaynRogerson1993) | 88 | 35.3 | 4.4 | 18.7 | 41.5 | 440.0 | 38% | 67%  | |
-| [HubbardSkinnerZeldes1994](./HubbardSkinnerZeldes1994) | 140 | 229.1 | 13.2 | 70.8 | 138.6 | 4,900 | 21% | 36% | Many near-zero original entries in Table 2. |
-| [Huggett1993](./Huggett1993) | 16 | 13.6 | 0.1 | 1.5 | 12.7 | 69.2 | 75% | 81%  | |
-| [Huggett1996](./Huggett1996) | 104 | 60.3 | 4.6 | 15.0 | 56.5 | 460.0 | 38% | 62%  | |
-| [HuggettVentura1999](./HuggettVentura1999) | 88 | 33.4 | 1.4 | 7.8 | 16.0 | 656.2 | 55% | 82%  | |
-| [HuggettVentura2000](./HuggettVentura2000) | 375 | 25.5 | 2.2 | 4.7 | 8.1 | 1,525 | 80% | 88%  | |
-| [HuggettVenturaYaron2006](./HuggettVenturaYaron2006) | 198 | 14.8 | 1.6 | 6.4 | 16.5 | 418.0 | 62% | 90%  | |
-| [HuggettVenturaYaron2011](./HuggettVenturaYaron2011) | 81 | 63.5 | 0.8 | 8.0 | 25.6 | 2,967 | 57% | 75%  | |
-| [Imrohoroglu1989](./Imrohoroglu1989) | 13 | 51.5 | 0.6 | 27.9 | 74.7 | 298.6 | 46% | 54%  | |
-| [ImrohorogluImrohorogluJoines1995](./ImrohorogluImrohorogluJoines1995) | 280 | 10.3 | 0.8 | 2.4 | 10.5 | 150.0 | 74% | 89%  | |
-| [Kaplan2012](./Kaplan2012) | 106 | 44.4 | 9.9 | 31.1 | 58.5 | 258.3 | 26% | 50%  | |
-| [Kitao2008](./Kitao2008) | 258 | 5.5 | 0.0 | 1.6 | 4.4 | 100.0 | 89% | 95%  | |
-| [KulishKentSmith2010](./KulishKentSmith2010) | 85 | 54.7 | 43.1 | 55.2 | 68.8 | 84.0 | 1% | 7% | Replicated tables do not vary with n. |
+| [Bruggemann2021](../Bruggemann2021) | 90 | 15.9 | 0.1 | 1.1 | 5.3 | 211.3 | 80% | 90%  | |
+| [CastanedaDiazGimenezRiosRull2003](../CastanedaDiazGimenezRiosRull2003) | 83 | 12.4 | 3.3 | 6.3 | 19.8 | 47.3 | 64% | 84%  | |
+| [ConesaKitaoKrueger2009](../ConesaKitaoKrueger2009) | 53 | 61.2 | 2.6 | 9.3 | 17.6 | 1,191 | 55% | 81%  | |
+| [ConesaKrueger1999](../ConesaKrueger1999) | 66 | 19.7 | 0.0 | 2.3 | 22.9 | 84.3 | 58% | 76%  | |
+| [DeNardiFrenchJones2010](../DeNardiFrenchJones2010) | 55 | 5.8 | 0.7 | 2.1 | 6.3 | 47.6 | 80% | 96%  | |
+| [DiazGimenezPrescottAlvarezFitzgerald1992](../DiazGimenezPrescottAlvarezFitzgerald1992) | 35 | 288.2 | 1.4 | 47.8 | 224.2 | 1,739 | 31% | 43% | Large gaps are the Table 8–9 welfare numbers. |
+| [GourioMiao2010](../GourioMiao2010) | 141 | 4.3 | 0.6 | 1.7 | 3.4 | 57.1 | 89% | 97%  | |
+| [GuerrieriLorenzoni2017](../GuerrieriLorenzoni2017) | 3 | 32.6 | 13.9 | 27.2 | 48.6 | 70.0 | 33% | 67% | Only 3 calibrated parameters; results are figures. |
+| [Guvenen2007](../Guvenen2007) | 20 | 8.4 | 0.0 | 0.8 | 5.2 | 68.6 | 75% | 90% | Includes 4 values read off the paper's figures. |
+| [Hansen1985](../Hansen1985) | 22 | 5.3 | 1.6 | 3.7 | 6.0 | 21.3 | 82% | 100%  | |
+| [HopenhaynRogerson1993](../HopenhaynRogerson1993) | 88 | 35.3 | 4.4 | 18.7 | 41.5 | 440.0 | 38% | 67%  | |
+| [HubbardSkinnerZeldes1994](../HubbardSkinnerZeldes1994) | 140 | 229.1 | 13.2 | 70.8 | 138.6 | 4,900 | 21% | 36% | Many near-zero original entries in Table 2. |
+| [Huggett1993](../Huggett1993) | 16 | 13.6 | 0.1 | 1.5 | 12.7 | 69.2 | 75% | 81%  | |
+| [Huggett1996](../Huggett1996) | 104 | 60.3 | 4.6 | 15.0 | 56.5 | 460.0 | 38% | 62%  | |
+| [HuggettVentura1999](../HuggettVentura1999) | 88 | 33.4 | 1.4 | 7.8 | 16.0 | 656.2 | 55% | 82%  | |
+| [HuggettVentura2000](../HuggettVentura2000) | 375 | 25.5 | 2.2 | 4.7 | 8.1 | 1,525 | 80% | 88%  | |
+| [HuggettVenturaYaron2006](../HuggettVenturaYaron2006) | 198 | 14.8 | 1.6 | 6.4 | 16.5 | 418.0 | 62% | 90%  | |
+| [HuggettVenturaYaron2011](../HuggettVenturaYaron2011) | 81 | 63.5 | 0.8 | 8.0 | 25.6 | 2,967 | 57% | 75%  | |
+| [Imrohoroglu1989](../Imrohoroglu1989) | 13 | 51.5 | 0.6 | 27.9 | 74.7 | 298.6 | 46% | 54%  | |
+| [ImrohorogluImrohorogluJoines1995](../ImrohorogluImrohorogluJoines1995) | 280 | 10.3 | 0.8 | 2.4 | 10.5 | 150.0 | 74% | 89%  | |
+| [Kaplan2012](../Kaplan2012) | 106 | 44.4 | 9.9 | 31.1 | 58.5 | 258.3 | 26% | 50%  | |
+| [Kitao2008](../Kitao2008) | 258 | 5.5 | 0.0 | 1.6 | 4.4 | 100.0 | 89% | 95%  | |
+| [KulishKentSmith2010](../KulishKentSmith2010) | 85 | 54.7 | 43.1 | 55.2 | 68.8 | 84.0 | 1% | 7% | Replicated tables do not vary with n. |
 | LaunWallenius2015 | – | – | – | – | – | – | – | – | No comparable results tables (results are figures). |
-| [RestucciaRogerson2008](./RestucciaRogerson2008) | 201 | 5.1 | 0.0 | 0.0 | 2.5 | 94.7 | 86% | 95%  | |
-| [RestucciaUrrutia2004](./RestucciaUrrutia2004) | 200 | 58.9 | 7.6 | 34.7 | 79.7 | 1,315 | 31% | 44% | Original Table 7 is a poor scan. |
-| [StoreslettenTelmerYaron2004](./StoreslettenTelmerYaron2004) | 6 | 2.5 | 1.7 | 2.1 | 2.6 | 5.4 | 100% | 100% | No tables in paper; 6 headline numbers from the text. |
+| [RestucciaRogerson2008](../RestucciaRogerson2008) | 201 | 5.1 | 0.0 | 0.0 | 2.5 | 94.7 | 86% | 95%  | |
+| [RestucciaUrrutia2004](../RestucciaUrrutia2004) | 200 | 58.9 | 7.6 | 34.7 | 79.7 | 1,315 | 31% | 44% | Original Table 7 is a poor scan. |
+| [StoreslettenTelmerYaron2004](../StoreslettenTelmerYaron2004) | 6 | 2.5 | 1.7 | 2.1 | 2.6 | 5.4 | 100% | 100% | No tables in paper; 6 headline numbers from the text. |
 | Tauchen1986 | – | – | – | – | – | – | – | – | No replication pdf in the folder (method paper). |
 
 ## Detail by table
