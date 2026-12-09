@@ -1,0 +1,290 @@
+\documentclass[11pt,fleqn]{article}
+
+\textheight=23.3cm
+\textwidth=16.5cm
+\topmargin=-15mm
+\oddsidemargin=0cm
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{xcolor}
+\bibpunct{(}{)}{;}{a}{,}{,}
+\parskip=3mm
+\parindent=5mm
+\baselineskip=17pt
+
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={Olivetti (2006) - Changes in women's hours of market work: The role of returns to experience},
+  pdfauthor={Robert Kirkby},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue,
+  breaklinks=true
+}
+
+\input{../SavedOutput/LatexInputs/Olivetti2006_Numbers.tex}
+\input{../SavedOutput/LatexInputs/Olivetti2006_NumbersRecalib.tex}
+\input{../SavedOutput/LatexInputs/Olivetti2006_NumbersReading4.tex}
+
+\begin{document}
+
+\title{Replication of Olivetti (2006)\\ Changes in Women's Hours of Market Work: The Role of Returns to Experience}
+\author{Robert Kirkby}
+\date{}
+\maketitle
+
+\section{Overview}
+
+This document describes a replication of \citet{Olivetti2006} using VFI Toolkit. The paper estimates a learning-by-doing human capital production function on PSID data for the 1970s and the 1990s (its Table 1), calibrates a life-cycle model of a married couple to the 1970s (Table 2, Figure 3), and then asks how much of the 1970s--1990s rise in married women's hours of market work the model attributes to the change in returns to experience (Experiment 1, Figure 4) and to the narrowing of the gender wage gap (Experiment 2, Figure 5). Tables 3 and 4 summarise the two experiments. The Census data of Figures 1 and 2, the PSID data and estimates of Tables 1, A.1 and A.2, and the model results, Figures 3--5 and Tables 3--4, are replicated here; each is shown with the original on top and the replication underneath. The Census figures are rebuilt from IPUMS USA microdata (Section~\ref{sec:census}), and the PSID tables from the PSID waves 1970--1977 and 1990--1997 (Section~\ref{sec:psid}). Normally we would solve the model with the inputs from our own replication of the data work. Here the model results do not replicate, so the model is solved with the paper's own Table 1 and Table A.2, not with our PSID versions of them: this makes clear that the difficulty lies in the model as described in the paper, not in the data. Table 2 is the list of parameter values, which the model uses. Figure 6 recalibrates the model to single women and men, but the paper does not report the parameters of that calibration.
+
+The codes are \texttt{Olivetti2006.m} and the subcodes in \texttt{Olivetti2006subcodes/} (the return function, the law of motion for human capital, and the PSID data work).
+
+\paragraph{Summary.} The replication does not reproduce the paper's results. With the human capital production function as the paper prints it, the baseline economy cannot fit the 1970s profiles of hours and wages the way the paper's Figure 3 does, and in our closest version of the model the change in returns to experience accounts for \OLshareA\% of the increase in married women's hours, rather than the paper's 96\%. Section~\ref{sec:hc} explains where the difficulty lies. Recalibrating the model to the 1970s profiles, as the paper's Section 5 describes, fits the 1970s far better but leaves this conclusion unchanged: the change in returns to experience then accounts for \OLrecalshareA\% of the increase (Appendix~\ref{app:recalib}).
+
+The data are closer. The Census hours profiles of Figures 1 and 2 are close to the paper's. In the PSID, the age profiles of hours in Table A.2 are close for men and similar in shape for women, while our 1970s wages are higher and our 1990s wages lower than the paper's, as a different price index would give. The summary statistics of Table A.1 differ most in education, which the paper appears to code differently. The human capital estimates of Table 1 are larger than the paper's, implying returns to experience about twice as large; they agree with the paper that women's returns rose by about a fifth between the 1970s and the 1990s, but not that men's rose or that women's returns were well below men's in the 1970s.
+
+\section{Census data (Figures 1 and 2)}\label{sec:census}
+
+Figures 1 and 2 show weekly hours worked per person, counting zero for those not at work, by age group in the 1970 and 1990 Census. The paper takes them from the Census tabulations of McGrattan and Rogerson (1998); we rebuild them from the Census microdata in IPUMS USA \citep{IPUMSUSA}: the 1970 1\% Form 1 state sample and the 1990 1\% sample, with person weights. Married women and married men are married with spouse present, married mothers are married women with an own child under 5 in the household (the paper's ``children of preschool age''), and single women are never married. Hours are hours worked in the census reference week. The 1990 Census records them exactly; the 1970 Census only in intervals (1--14, 15--29, 30--34, 35--39, 40, 41--48, 49--59, 60+), and each 1970 interval is given the mean of the 1990 exact hours of people whose hours fall in that interval. The pull from IPUMS and the profiles are \texttt{doPart(4)} of \texttt{Olivetti2006.m}.
+
+The replicated profiles are close to the paper's. Married women's hours (Figure 1) have the double-peaked shape in 1970, with a dip at ages 25--34, and the single-peaked shape in 1990, at levels within about half an hour of the paper's in every age group. In Figure 2 the profiles at ages 25--54 are within about an hour of the paper's for every group, except married mothers at 45--54 (a small sample) in both years. The two visible differences are at ages 15--24 in 1990: married men work about four hours a week more than in the paper, and single women about three hours less.
+
+\section{PSID data (Tables 1, A.1 and A.2)}\label{sec:psid}
+
+The paper's samples are from the Panel Study of Income Dynamics \citep{PSID}, waves 1970--1977 (the 1970s) and 1990--1997 (the 1990s): heads and wives aged 20--60, the only family members with labor market data in those waves. Men are male heads and women are female heads and wives. Each wave reports annual hours and labor income for the previous calendar year; the hourly wage is labor income over annual hours, in 1992 dollars using the CPI-U. We use the SRC (cross-section) sample only, which gives about 2000 men and women per wave as the paper describes; the paper does not say which samples it uses. Marital status is the PSID's generated variable, which counts cohabiting couples as married, and education (less than high school, high school, more than high school) is the highest grade completed the person reports in the decade. In the 1970s the individual file reports grades completed for heads and wives only from 1975, so for 1970--1974 we use the person's report from 1975--1977, and those who left the sample before 1975 (about 15\% of the 1970 heads and wives) have no education and are left out of Table 1. The data work is \texttt{doPart(5)} of \texttt{Olivetti2006.m}, with \texttt{Olivetti2006subcodes/Olivetti2006\_PSIDDataWork.m}.
+
+Table A.2 (married heads and wives) gives average annual hours per person, counting zero for those who did not work, and the hours-weighted average hourly wage (total earnings over total hours) of those who worked, by age group. Table A.1 gives summary statistics by decade, gender and working status (working is positive hours and labor income). Table 1 is a two-step estimate of the human capital production function by gender and decade, on pairs of consecutive waves. The first step is a bivariate probit of working in years $t$ and $t+1$ on a constant, age, the two education dummies, married and the number of children under 18, which gives the two selection correction terms of Section 4.1 of the paper. The second step is least squares of $\ln w_{t+1}-\ln w_t$ on $n_t^\psi$, $\tau_t n_t^\psi$, $\tau_t^2 n_t^\psi$ ($n$ annual hours, $\tau$ age minus 19), the two correction terms, year dummies and a constant, for people who work full time (1500 hours or more) in both years, with $\delta=0.2$ and $\psi=0.4$ fixed as in the paper. The standard errors are the conventional least squares ones and are not corrected for the estimated correction terms. The paper does not say what full time is, or which year effects it includes.
+
+\paragraph{Table A.2.} Men's hours are close to the paper's: within 90 hours in every age group and decade, and within 10 hours at ages 40--59 in the 1970s. Women's hours are close in shape, with the 1970s fall after ages 20--29 and the 1990s hump, but differ in level by up to 170 hours (1970s, ages 20--29: 832 against 969; 1990s, ages 30--39: 1296 against 1466). The wages differ more. Our 1970s wages are higher than the paper's at ages 30--59, by up to 1.4 dollars for men and about 2 dollars for women, and our 1990s wages are lower, by about 2 dollars for men at every age and by up to 1 dollar for women at ages 20--49. For men the ratio of the paper's growth in wages between the decades to ours is almost the same at every age (1.16 to 1.19), which is what a different price index would give; the paper does not say what index or base year it uses.
+
+\paragraph{Table A.1.} Our samples are larger than the paper's, by 40--50\% in the 1970s and 65--80\% in the 1990s for working women and men, and a smaller share of our women do not work: 36\% in the 1970s and 18\% in the 1990s, against 49\% and 26\% in the paper's Table A.1 (and ``around 45\%'' and ``25\%'' in its text). The paper's text says both that the samples are waves 1970--1977 and 1990--1997 and that each decade has 7 waves; we use the 8. Hours of working men are as in the paper, and of working women about 100 hours fewer in the 1970s and 60 fewer in the 1990s; log wages are within 0.12 of the paper's for men, and for working women 0.06 higher in the 1970s and 0.17 lower in the 1990s. Our workers are younger, by 3--4 years in the 1970s and 1--2 years in the 1990s, and have fewer children. The large difference is education. In the 1970s the paper has 63\% of working women and 40\% of working men with less than high school, and 7\% and 15\% with more than high school, against our 21\% and 24\% and 32\% and 41\%; the paper's shares are well below the education of the US adult population at the time (more than half of those aged 25 and over had completed high school in 1970). In the 1990s the shares with less than high school are similar, but the paper has 65\% of working women and 58\% of working men with exactly high school, against our 39\% and 36\%. So the paper's education variable is probably coded differently from the individual-file grades completed that we use, for instance with ``more than high school'' meaning a college degree.
+
+\paragraph{Table 1.} Our estimates have the same signs as the paper's for $\eta_0$ and $\eta_1$, but $\eta_0$ is two to four times as large (0.035 and 0.037 for women and men in the 1970s, against 0.0114 and 0.0149; 0.053 and 0.034 in the 1990s, against 0.0143 and 0.0158), $\eta_1$ is larger in absolute value, and $\eta_2$ is positive in all four columns, while the paper's is negative for 1970s women. The selection correlation $\rho$ is between 0.84 and 0.93. The economic content is the return to an extra hour of work, $\psi\eta(\tau)n^{\psi-1}/[(1-\delta)+\eta(\tau)n^\psi]$. At age 20 and 2000 hours a year, our estimates give a return 1.6 to 2.2 times that from the paper's, a women/men ratio of 0.97 in the 1970s and 1.24 in the 1990s, against 0.82 and 0.93 with the paper's estimates, and a rise in women's return between the decades of 22\%, against 18\% with the paper's (the paper's text reports a 25\% rise). Men's return falls by 4\% between the decades, where it rises by 4\% with the paper's estimates. So the replication agrees with the paper that women's returns to experience rose between the 1970s and the 1990s, by a similar amount, but not on the level of the returns, nor that men's rose. Our samples have 3509 and 10,222 observations in the 1970s and 8915 and 13,486 in the 1990s, against the paper's 7432, 11,037, 10,554 and 11,982. The paper says the estimates are for full-time workers (1500 hours or more in the year), but its numbers of observations equal, or almost equal, its numbers of working women and men in Table A.1 (7462, 11,037, 10,554 and 11,982), which include part-time workers; we require 1500 hours in both years of each pair, which matters most for women in the 1970s. The paper does not report $\rho$ or the first-step estimates.
+
+\section{Model}
+
+A married couple lives for four ten-year periods, ages 20--29, 30--39, 40--49 and 50--59. There is no uncertainty. The household chooses the husband's and wife's hours of market work, $n_m$ and $n_f$ (fractions of a time endowment of 5000 hours a year), consumption $c$, and, in periods 2 and 3 when there are children, the mother's childcare time $\mathit{cct}_f$ and market childcare $s$. Period utility is
+\[ \ln c - A\left[\frac{n_m^{\alpha_m}}{\alpha_m}+\frac{(n_f+\mathit{cct}_f)^{\alpha_f}}{\alpha_f}\right] + b\ln x, \qquad x=\left(\gamma_j \mathit{cct}_f^\rho+(1-\gamma_j)s^\rho\right)^{1/\rho}, \]
+with the childcare term only in periods 2 and 3. The couple faces a lifetime budget constraint with interest rate $R=(1.05)^{10}-1$, starts and ends with zero assets, and discounts at $\beta=1/(1+R)$. Wages are $\omega_g=\pi_gh_g$, where $h_g$ is the spouse's human capital, which starts at one and evolves by learning-by-doing, $h_{g,t+1}=G_g(h_{g,t},n_{g,t})$ (Section~\ref{sec:hc}). The parameters are those of the paper's Table 2: $\alpha_m=3.02$, $\alpha_f=2.88$, $A=25$, $b=0.35$, $\rho=0.75$, $\gamma=0.56,0.23$, $\pi_f=9.08$, $\pi_m=13.05$; and of Table 1 for the human capital production function.
+
+In the model as solved, assets are a standard endogenous state and the two human capitals are experience assets, each driven by the corresponding spouse's hours. The childcare choices $(\mathit{cct}_f,s)$ affect only the current period, so they are solved inside the return function: given spending $E=c+s$ and the wife's market hours, the choice of $s$ given $\mathit{cct}_f$ has a first-order condition with a unique root, and the derivative of the resulting value in $\mathit{cct}_f$ is decreasing, so $\mathit{cct}_f$ is found by bisection (with the corner $\mathit{cct}_f=1-n_f$ when the time constraint binds). Market childcare $s$ is measured in the same units as consumption; the paper does not say what units it uses for $s$.
+
+In recursive form, with $j=1,\dots,4$ the model period, the state is assets $a$ and the two human capitals, and the value function is
+\begin{align*}
+V_j(a,h_f,h_m) &= \max_{n_f,\,n_m,\,a'}\; F_j(n_f,n_m,a',a,h_f,h_m)+\beta\,V_{j+1}(a',h_f',h_m') \\
+\text{s.t.}\quad h_f' &= G_f(h_f,n_f;j), \qquad h_m'=G_m(h_m,n_m;j), \qquad V_5\equiv 0,\quad a'\geq 0 \text{ if } j=4,
+\end{align*}
+where the period return solves the static childcare problem,
+\begin{align*}
+F_j(n_f,n_m,a',a,h_f,h_m) &= \max_{c,\,s,\,\mathit{cct}_f}\; \ln c - A\left[\frac{n_m^{\alpha_m}}{\alpha_m}+\frac{(n_f+\mathit{cct}_f)^{\alpha_f}}{\alpha_f}\right] \\
+&\qquad + b\ln\left(\gamma_j \mathit{cct}_f^\rho+(1-\gamma_j)s^\rho\right)^{1/\rho} \\
+\text{s.t.}\quad c+s &= (1+R)a+\pi_fh_f n_f+\pi_mh_m n_m-a', \qquad 0\leq \mathit{cct}_f\leq 1-n_f,
+\end{align*}
+with $\mathit{cct}_f=s=0$ and no childcare term in periods 1 and 4. The household starts with $a=0$ and $h_f=h_m=1$. Since $V_5\equiv0$, the household never ends period 4 with positive assets, so $a'\geq0$ in period 4 imposes the paper's zero terminal assets. $G_g(h,n;j)=h\,\Gamma_j(n)$, where the factor $\Gamma_j$ depends on the spouse's own Table 1 parameters, on the age at the start of period $j$, and on the reading of the law of motion (Section~\ref{sec:hc}).
+
+\paragraph{Experiments.} Experiment 1 replaces the 1970s human capital parameters by the 1990s ones (Table 1), holding all else at the baseline. Experiment 2 holds the 1970s human capital parameters and raises the rental rates to $\pi_f=10.5$, $\pi_m=13.3$ (Section 6.1.2 of the paper).
+
+\section{The human capital production function}\label{sec:hc}
+
+The paper specifies the yearly law of motion as eqn $(*)$,
+\[ h_{t+1}=(1-\delta)h_t+\eta(\tau_t)\,n_t^\psi\,h_t, \qquad \eta(\tau)=\eta_0+\eta_1\tau+\eta_2\tau^2,\; \tau=\text{age}-19, \]
+with $\delta=0.2$ and $\psi=0.4$ imposed and $\eta_0,\eta_1,\eta_2$ estimated by gender and decade from yearly PSID wage growth with $n$ in annual hours (Table 1). For the ten-year model period, footnote 33 says the yearly law is iterated over the ten years at the period's (constant) hours, with model hours multiplied by 5000. With $j$ the model period (\texttt{agej} in the codes, $j=1,\dots,4$ for ages 20--29, \dots, 50--59), whose first year has $\tau=1+10(j-1)$:
+\[ h_{j+1}=\prod_{k=0}^{9}\left[(1-\delta)+\eta(1+10(j-1)+k)\,(5000\,n_j)^\psi\right]h_j. \]
+The estimating equation, eqn $(**)$, is written as $\ln(\omega_{t+1}/\omega_t)=\ln(1-\delta)+\eta n_t^\psi+\ln(\pi_{t+1}/\pi_t)+\varepsilon_{t+1}$, which is additive in logs: it corresponds to $h_{t+1}=(1-\delta)\exp(\eta n_t^\psi)h_t$ rather than to $(*)$.
+
+With the paper's Table 1 estimates, footnote 33 cannot generate the paper's Figure 3. At the 1970s data hours for ages 20--29 (2072 hours for men, 969 for women) the human capital of a man would grow by a factor of \OLdecmA{} over the decade, against wage growth of \OLdecmData{} in the data from ages 20--29 to 30--39, and in the paper's Figure 3 the model's wages for men are close to the data. The log form of eqn $(**)$, iterated in the same way, gives \OLdecmC. For women the two give \OLdecfA{} and \OLdecfC, against \OLdecfData{} in the data. The paper's text says the model's wages for men are ``slightly higher than the actual ones'' at ages 40--59, which is not what either of these implies. Applying the yearly factor once per ten-year period instead gives \OLdecmB{} for men and \OLdecfB{} for women, close to the data.
+
+No rescaling of hours rescues footnote 33: if model hours were multiplied by some number other than 5000, the number that gives men's wage growth in the data gives women's human capital a large fall, and vice versa. Two earlier versions of the paper, the working paper \citep{Olivetti2006wp} and the 2000 Econometric Society World Congress paper \citep{Olivetti2000}, describe the same iteration of the yearly law over the ten years (the 2000 version with parameters taken from Imai, 1999, as cited there). The sensitivity results the paper refers to (its footnote 29) are no longer available.
+
+We therefore solve the model under three readings of the law of motion:
+\begin{itemize}
+\item Reading 1: footnote 33 literally, eqn $(*)$ iterated ten times.
+\item Reading 2: the yearly factor of eqn $(*)$ applied once per ten-year period, at the age of the period's first year ($\tau=1,11,21,31$ for $j=1,\dots,4$),
+\[h_{j+1}=\left[(1-\delta)+\eta(1+10(j-1))(5000\,n_j)^\psi\right]h_j.\]
+\item Reading 3: footnote 33 applied to the log form of eqn $(**)$,
+\[h_{j+1}=\prod_{k=0}^{9}\left[(1-\delta)\exp\left(\eta(1+10(j-1)+k)(5000\,n_j)^\psi\right)\right]h_j.\]
+\end{itemize}
+Reading 2 is much the closest to the 1970s data (Appendix~\ref{app:readings}) and the main results use it. Readings 1 and 3 make men's wages explode and women's collapse. Appendix~\ref{app:params} asks whether a misreported parameter could explain the difference from the paper. Appendix~\ref{app:reading4} tries a fourth reading, the estimated equation with the intercept the regression itself estimates in place of the imposed $\ln(1-\delta)$.
+
+\section{Computation}\label{sec:comp}
+
+Hours are chosen on grids of 50 annual hours: 51 points for the wife on $[0,2500]$ and 36 for the husband on $[1250,3000]$. Assets have 51 points, and each human capital has 21 points, log-spaced, with grid ranges that depend on the reading. Each grid contains the initial state (zero assets, $h_f=h_m=1$), so the couple starts on a grid point. Value function iteration uses divide-and-conquer and grid interpolation (5 points between grid points); the age profiles are computed from the agent distribution. The paper does not describe its solution method. Each solution takes about six minutes on a GPU. To check the grids, we solved the reading 2 baseline and both experiments on two more: one with 11 points for each human capital, and one that also halves the hours step to 25 hours (101 points for the wife on $[0,2500]$, 41 for the husband on $[1250,2250]$). Across the three grids, the baseline profiles differ by at most 16 hours for women and 25 hours for men, and the root mean squared log deviation from the 1970s data stays between 0.280 and 0.283. Experiment 1 accounts for 4.6\%, 4.7\% and 3.1\% of the data's increase in married women's hours, and Experiment 2 for 6.9\%, 6.7\% and 6.9\%. The numbers in Table 3 are only one or two grid steps of hours, so they move with the grid, but both are small on every grid and Experiment 2 is always the larger.
+
+\paragraph{Other details.}
+\begin{itemize}
+\item Table 3's data row is computed from Table A.2: for ages 20--29 this gives 30.6\%, where the paper prints 35. The other entries agree. The 20--59 column is the change in the mean over the four age groups, which gives the paper's 75.2.
+\item Table 4's data column is computed from Table A.2 (the 1990s female/male wage ratio), and differs from the paper's by at most 0.004.
+\item The returns to experience quoted in Section 4.2 of the paper (0.0073 and 0.0056 for men and women) equal $\psi\eta(1)\,1500^{\psi-1}$, without the denominator in the formula the paper prints next to them.
+\end{itemize}
+
+\section{Results}
+
+\paragraph{Baseline economy (Figure 3).} The model does not fit the 1970s profiles. Men work \OLbasehoursmA{} hours at ages 20--29 and about as much at every age, against 2072--2274 in the data; women work \OLbasehoursfA{} hours at 20--29, falling to \OLbasehoursfD{} at 50--59, against 969 falling to 654--708. Men's wages rise from 13.1 to \OLbasewagemD{} at ages 50--59 (data 17.0), women's fall from 9.1 to \OLbasewagefD{} (data 8.6). The root mean squared log deviation from the 16 data points is \OLfitB.
+
+The fit at ages 20--29 shows why. There is no childcare at these ages, so without the human capital return to hours the first-order conditions for hours give $n_m^{\alpha_m-1}/n_f^{\alpha_f-1}=\pi_m/\pi_f=\OLfocratioPi$. At the 1970s data hours this ratio is \OLfocratioData. With the paper's preferences, the gap between men's and women's hours at ages 20--29 can only come from a strong return to men's hours through their future human capital. Reading 2 gives a weak return: men's human capital grows by less than 10\% per decade, and the model splits hours between the spouses almost as the static conditions would. Readings 1 and 3 give a strong return, and too strong: men work too much and their wages explode (Appendix~\ref{app:readings}).
+
+\paragraph{Experiments (Figures 4 and 5, Tables 3 and 4).} In Experiment 1 married women's hours over ages 20--59 rise by \OLexpAhoursf\%, against \OLdatahoursf\% in the data: the change in returns to experience accounts for \OLshareA\% of the increase (the paper: 96\%). In Experiment 2 they rise by \OLexpBhoursf\%, or \OLshareB\% of the increase (the paper: 18\%). So the replication reverses the ranking of the two explanations; this ranking holds on all three grids of Section~\ref{sec:comp}, though both effects are small, one or two grid steps of hours. In Experiment 1 the female/male wage ratio falls with age from 0.696 to \OLexpAratioD, against 0.78 to 0.46 in the 1990s data.
+
+These results follow from the baseline. Under reading 2 the return to hours through human capital is small, so a 25\% rise in women's $\eta_0$ changes little; the rise in women's rental rate in Experiment 2 has a direct effect on the wage and so on hours. In the paper the experience return is what drives hours, which, as above, requires a much stronger human capital response than Table 1 delivers under reading 2. Appendix~\ref{app:recalib} shows that the poor fit of the baseline is not the reason: after recalibrating the preference and childcare parameters to the 1970s profiles, the experiments still account for \OLrecalshareA\% (Experiment 1) and \OLrecalshareB\% (Experiment 2) of the increase.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=110mm]{./OriginalTablesFigures/Olivetti2006_Figure1.png} \\[5mm]
+\includegraphics[width=110mm]{../SavedOutput/Graphs/Olivetti2006_Figure1.png}
+\caption{Figure 1 of Olivetti (2006): weekly average hours worked per married woman, Census 1970 and 1990. Original (top) and replication (bottom).}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[height=10.2cm]{./OriginalTablesFigures/Olivetti2006_Figure2.png} \\
+\includegraphics[height=10.2cm]{../SavedOutput/Graphs/Olivetti2006_Figure2.png}
+\caption{Figure 2 of Olivetti (2006): weekly average hours worked per person, Census 1970 (Panel A) and 1990 (Panel B). Original (top) and replication (bottom).}
+\end{figure}
+
+\begin{table}[p]
+\centering
+\includegraphics[width=150mm]{./OriginalTablesFigures/Olivetti2006_Table1.png} \\[5mm]
+{\small \input{../SavedOutput/LatexInputs/Olivetti2006_Table1psid_rawdata.tex}}
+\caption{Table 1 of Olivetti (2006): estimates of the human capital production function ($\delta=0.2$, $\psi=0.4$), standard errors in parentheses. Original (top) and replication (bottom); the replication also reports the correlation $\rho$ of the first-step bivariate probit.}
+\end{table}
+
+\begin{table}[p]
+\centering
+\includegraphics[width=130mm]{./OriginalTablesFigures/Olivetti2006_TableA1.png} \\[5mm]
+{\footnotesize \input{../SavedOutput/LatexInputs/Olivetti2006_TableA1psid_rawdata.tex}}
+\caption{Table A.1 of Olivetti (2006): summary statistics of the PSID samples, standard deviations in parentheses. Original (top) and replication (bottom).}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\includegraphics[width=150mm]{./OriginalTablesFigures/Olivetti2006_TableA2.png} \\[5mm]
+{\small \input{../SavedOutput/LatexInputs/Olivetti2006_TableA2psid_rawdata.tex}}
+\caption{Table A.2 of Olivetti (2006): average annual hours worked and hourly wages (1992 dollars) by age, married samples. Original (top) and replication (bottom).}
+\end{table}
+
+\begin{figure}[p]
+\centering
+\includegraphics[height=10.2cm]{./OriginalTablesFigures/Olivetti2006_Figure3.png} \\
+\includegraphics[height=10.2cm]{../SavedOutput/Graphs/Olivetti2006_Figure3.png}
+\caption{Figure 3 of Olivetti (2006): the baseline economy (bench) and the 1970s data (70s). Original (top) and replication (bottom).}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[height=10.2cm]{./OriginalTablesFigures/Olivetti2006_Figure4.png} \\
+\includegraphics[height=10.2cm]{../SavedOutput/Graphs/Olivetti2006_Figure4.png}
+\caption{Figure 4 of Olivetti (2006): Experiment 1, change in returns to experience; 70s is the baseline economy and 90s the experiment. Original (top) and replication (bottom).}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[height=10.2cm]{./OriginalTablesFigures/Olivetti2006_Figure5.png} \\
+\includegraphics[height=10.2cm]{../SavedOutput/Graphs/Olivetti2006_Figure5.png}
+\caption{Figure 5 of Olivetti (2006): Experiment 2, change in the gender wage gap; 70s is the baseline economy and 90s the experiment. Original (top) and replication (bottom).}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\includegraphics[width=150mm]{./OriginalTablesFigures/Olivetti2006_Table3.png} \\[5mm]
+\input{../SavedOutput/LatexInputs/Olivetti2006_Table3.tex}
+\caption{Table 3 of Olivetti (2006): change in hours worked per married woman, data vs.\ model (percent). Original (top) and replication (bottom).}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\includegraphics[width=60mm]{./OriginalTablesFigures/Olivetti2006_Table4.png} \\[5mm]
+\input{../SavedOutput/LatexInputs/Olivetti2006_Table4.tex}
+\caption{Table 4 of Olivetti (2006): gender wage differentials by age, 1990s data and Experiment 1. Original (top) and replication (bottom).}
+\end{table}
+
+\clearpage
+\appendix
+\setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}\renewcommand{\theHfigure}{A\arabic{figure}}
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}\renewcommand{\theHtable}{A\arabic{table}}
+\section{The three readings of the law of motion}\label{app:readings}
+
+Table~\ref{tab:readings} compares the 1970s baseline under the three readings of Section~\ref{sec:hc}, and Figures~\ref{fig:A1} and~\ref{fig:A2} show the baseline under readings 1 and 3 in the form of Figure 3. The distance to the data is \OLfitA{} under reading 1, \OLfitB{} under reading 2 and \OLfitC{} under reading 3. Under readings 1 and 3, men's human capital grows several-fold over the life cycle and women's falls almost to nothing; women's hours fall with it, and the couple borrows heavily against the husband's future earnings. The paper's Figure 3 looks like neither of these nor like reading 2.
+
+\begin{table}[htbp]
+\centering
+\input{../SavedOutput/LatexInputs/Olivetti2006_TableA1.tex}
+\caption{The 1970s baseline under the three readings of the human capital law of motion. The deviation is over the 16 points of Figure 3 (hours and wages of men and women at four ages).}\label{tab:readings}
+\end{table}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=95mm]{../SavedOutput/Graphs/Olivetti2006_FigureA1.png}
+\caption{The baseline economy and the 1970s data under reading 1 (footnote 33 literally).}\label{fig:A1}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=95mm]{../SavedOutput/Graphs/Olivetti2006_FigureA2.png}
+\caption{The baseline economy and the 1970s data under reading 3 (footnote 33 applied to the log form of eqn $(**)$).}\label{fig:A2}
+\end{figure}
+
+\section{Could a misreported parameter explain the difference?}\label{app:params}
+
+This appendix asks whether a single misreported parameter, or one reported per year where it should be per decade (or the reverse), could reconcile the paper's printed parameters with its Figure 3. All the calculations are by hand from the printed formulas, at the 1970s data hours for ages 20--29 (2072 hours for men, 969 for women).
+
+\paragraph{Table 2 (preferences and wages).} These look sensible and are consistently set for ten-year periods. $\alpha_m=3.02$ and $\alpha_f=2.88$ imply labour supply elasticities $1/(\alpha-1)$ of about 0.5, a standard value. With human capital equal to one at age 20, $\pi_f=9.08$ and $\pi_m=13.05$ give starting wages of 9.1 and 13.1, exactly the Table A.2 wages at ages 20--29. The interest rate $R=(1.05)^{10}-1$ and $\beta=1/(1+R)$ are per decade. $A$ and $b$ are scale parameters.
+
+\paragraph{Table 1 with $\delta=0.2$.} Here the parameters look like a per-decade law labelled as a yearly one. Read as yearly, eqn $(*)$ gives a yearly factor $(1-\delta)+\eta(\tau)(5000\,n)^\psi$ of 1.11 at age 20 falling to 1.07 at age 29 for men, so men's wages would grow by about 9\% a year in their twenties, and 0.98 falling to 0.96 for women, a fall of about 3\% a year. In the data men's wages grow by about 2.3\% a year between ages 20--29 and 30--39, and women's fall by about 1\%. Iterated over the decade as footnote 33 says, the factors are \OLdecmA{} for men and \OLdecfA{} for women, against \OLdecmData{} and \OLdecfData{} in the data; applied once per decade (reading 2) they are \OLdecmB{} and \OLdecfB, close to the data. The paper's statements about marginal returns (0.0073 percentage points per hour, 3--5\% per year of experience) are fine either way; it is the level of $\eta(\tau)n^\psi$ relative to $1-\delta$ that only makes sense per decade.
+
+\paragraph{No single parameter fixes the yearly law.} Keeping footnote 33's yearly iteration, matching the data requires scaling men's $\eta$ by 0.77 ($\eta_0$ from 0.0149 to 0.0115) but women's by 1.13 ($\eta_0$ from 0.0114 to 0.0129). A typo, or a different unit of hours (the 5000), or an annualization error, scales both sexes' $\eta(\tau)n^\psi$ in the same direction, so none of them can do this. The same holds for the depreciation rate: matching the data requires $\delta=0.27$ for men and $\delta=0.18$ for women. Depreciation is the weakest point of the law of motion. The paper imposes $\delta=0.2$, but in the estimating equation $(**)$ the term $\ln(1-\delta)$ only enters the constant, so the estimation does not pin down $\delta$; and Table 1's estimated constants (0.70 for men and $-0.22$ for women in the 1970s) are not $\ln(0.8)=-0.22$ for men. The constant also absorbs the selection correction terms and the year effects, so it cannot be used in the law of motion directly.
+
+\paragraph{Reading 2 alone is not enough either.} Reading 2 fits wage growth, but gives a weak return to hours through human capital. Without a strong return, the model cannot produce the gap between men's and women's hours at ages 20--29: there the first-order conditions for hours give $n_m^{\alpha_m-1}/n_f^{\alpha_f-1}=\pi_m/\pi_f=\OLfocratioPi$, while at the data hours this ratio is \OLfocratioData. The model needs a strong return to hours to produce the hours gap and a weak one to produce the wage growth. So at least two things would have to differ from the printed paper, not one parameter.
+
+\paragraph{Units of earnings.} In the budget constraint, earnings are $\pi h n$, an hourly wage times a fraction of the year's time endowment, with no factor of 5000 hours or ten years. With logarithmic utility in consumption, the scale of income does not affect hours at ages 20--29. It does change market childcare $s$ relative to the mother's childcare time $\mathit{cct}_f$, so it affects women's hours in periods 2 and 3; the paper does not say what units it uses for $s$. Scaling earnings to annual or ten-year dollars could therefore change the profiles at ages 30--49, but not the hours gap at ages 20--29 or the growth of wages. We checked this by solving the reading 2 baseline with earnings multiplied by 50000 (5000 hours a year for ten years), which puts $c$, $s$ and assets in ten-year dollars. Nothing moves by more than one grid step of hours: women's hours at ages 30--39 go from 1177 to 1185 (data 674), and all other hours and all wages are unchanged to within 2 hours and 1 cent. The root mean squared log deviation from the 1970s data is 0.283 in both cases. The units of earnings are not the source of the difference.
+
+\section{Recalibrating the baseline}\label{app:recalib}
+
+The main results solve the model at the paper's printed parameters, and the resulting baseline is far from the 1970s data. This appendix asks whether the experiments would look different from a baseline that fits. It follows the paper's own calibration procedure (Section 5 and Section 6.1 of the paper). The human capital production function stays at its Table 1 1970s values under reading 2; the interest rate, the discount factor, the rental rates $\pi_f$ and $\pi_m$ and the initial conditions also stay as printed. The paper's ``seven free parameters'', $\alpha_m$, $\alpha_f$, $A$, $b$, $\rho$, $\gamma_2$ and $\gamma_3$, are chosen to match its ``14 data points'': hours at the four ages and wages at ages 30--59 (the rental rates already pin wages at ages 20--29), for married men and women in the 1970s (Table A.2). The paper does not say how it measured the distance to the data or how it searched. We minimise the sum of squared log deviations, so that hours and wages count alike, starting from the Table 2 values; this choice is ours. The search uses VFI Toolkit's \texttt{CalibrateLifeCycleModel} (with \texttt{lsqnonlin}) on the second grid of Section~\ref{sec:comp}, which gives the same results as the main grid, and took \OLrecaltime{} minutes on a GPU.
+
+\begin{table}[h!]
+\centering
+\caption{Recalibrated parameters.}\label{tab:recalibparams}
+\input{../SavedOutput/LatexInputs/Olivetti2006_TableRecalibParams.tex}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Recalibrated 1970s baseline, model (data in brackets).}\label{tab:recalibfit}
+\input{../SavedOutput/LatexInputs/Olivetti2006_TableRecalibFit.tex}
+\end{table}
+
+The recalibrated baseline is much closer to the data (Tables~\ref{tab:recalibparams} and~\ref{tab:recalibfit}). The root mean squared log deviation from the 1970s data falls from 0.28 to \OLrecalfit. The gain comes from the labour supply curvatures: a higher $\alpha_m$ and a lower $\alpha_f$ move men's hours up to about 2200 and women's down to 700--850, which closes the hours gap at ages 20--29 that the printed parameters cannot produce (Appendix~\ref{app:params}). The childcare parameters barely move, and the shape of women's hours over the life cycle is not matched: in the model they fall steadily with age, while in the data they drop at ages 30--39 and then stay flat. Wages are still too flat for men and fall too fast for women, because they are set by the human capital law, which the recalibration keeps fixed.
+
+\begin{table}[h!]
+\centering
+\caption{Table 3 from the recalibrated baseline: percent change in hours worked per married woman.}\label{tab:recalibtable3}
+\input{../SavedOutput/LatexInputs/Olivetti2006_TableRecalibTable3.tex}
+\end{table}
+
+From this baseline the experiments give much the same answer as before (Table~\ref{tab:recalibtable3}). The change in returns to experience accounts for \OLrecalshareA\% of the 1970s--1990s increase in married women's hours over ages 20--59, and the narrowing of the gender wage gap for \OLrecalshareB\%, against 96\% and 18\% in the paper. So the difference from the paper does not come from the misfit of the baseline at the printed parameters: with the human capital production function of Table 1, the model gives the change in returns to experience only a small role, both at the printed parameters and at those that best fit the 1970s. The search stopped at a local minimum (its step fell below the tolerance), so we cannot rule out a distant set of parameters that fits as well and behaves differently, but the paper's Table 2 values lie close to the start of this search.
+
+\section{Reading 4: the law of motion as estimated}\label{app:reading4}
+
+Readings 1 to 3 all use the imposed $\delta=0.2$. In the estimating equation $(**)$, however, $\ln(1-\delta)$ only enters the constant, so the regression does not identify $\delta$; what it does estimate is an intercept. Reading 4 uses the law of motion exactly as estimated, iterated over the decade as in footnote 33,
+\[h_{j+1}=\prod_{k=0}^{9}\exp\left(\hat c+\eta(1+10(j-1)+k)(5000\,n_j)^\psi\right)h_j,\]
+where $\hat c$ is the regression constant plus the average of the year effects (so that average price growth over the decade is zero, as the constant rental rates of the model require). The selection correction terms are left out, since they measure the bias from observing only those who work rather than the accumulation of human capital. The paper does not report the year effects, so $\hat c$ is only available from our own regression (Section~\ref{sec:psid}); reading 4 therefore uses our own Table 1 estimates of $\eta_0,\eta_1,\eta_2$ and $\hat c$, and keeps everything else as in the main results (Table 2 preferences, the paper's rental rates and Table A.2 data).
+
+The estimated intercepts are $\OLrfourcf$ for women and $\OLrfourcm$ for men in the 1970s ($\OLrfourcfnineties$ and $\OLrfourcmnineties$ in the 1990s). At zero hours human capital would fall by \OLrfourdeltaf\% a year for women and \OLrfourdeltam\% for men, against the 20\% the paper imposes. The hours term is correspondingly large, so the law is very steep in hours: for a woman aged 20 it gives yearly growth of $\OLrfourgrowthlow$ log points at the 1970s data hours of young women and $+\OLrfourgrowthhigh$ at those of young men. Iterated over the decade at the 1970s data hours, women's human capital is multiplied by \OLrfourdecfA, \OLrfourdecfB{} and \OLrfourdecfC{} in the first three periods, and men's by \OLrfourdecmA, \OLrfourdecmB{} and \OLrfourdecmC, against wage growth of \OLdecfData{} and \OLdecmData{} in the data from ages 20--29 to 30--39. The regression is estimated on full-time workers (1500 hours or more in both years), so these factors extrapolate the estimated law well outside the hours it was fitted on.
+
+With a return to hours this steep the model gives corner solutions, with complete specialisation. In the 1970s baseline the husband works \OLrfourbasehoursm{} hours, the top of the grid, and the wife \OLrfourbasehoursfA{} hours at ages 20--29 and essentially none after, so that her wage falls to \$\OLrfourbasewagefD{} at ages 50--59 while his rises to \$\OLrfourbasewagemD. In Experiment 1 the roles reverse: the wife works about \OLrfourexpAhoursfB{} hours from age 30 and the husband \OLrfourexpAhoursm, the bottom of his grid. The solutions sit on the edges of the hours and human capital grids, and widening the grids would only move the corners further out, so we do not report Table 3 under this reading.
+
+Reading 4 shows that the regression's own intercept cannot serve as the law of motion: it fits wage growth among full-time workers but implies implausible depreciation away from full-time hours. The model therefore needs a value of $\delta$ from outside the estimation, and the paper's results depend on that value, which, as Appendix~\ref{app:params} shows, the estimates do not pin down.
+
+\begin{thebibliography}{9}
+\bibitem[Ruggles et~al.(2025)]{IPUMSUSA} Ruggles, S., Flood, S., Sobek, M., Backman, D., Cooper, G., Rivera Drew, J.A., Richards, S., Rodgers, R., Schroeder, J., Williams, K.C.W., 2025. IPUMS USA: Version 16.0 [dataset]. Minneapolis, MN: IPUMS. https://doi.org/10.18128/D010.V16.0.
+\bibitem[PSID(2026)]{PSID} Panel Study of Income Dynamics, public use dataset. Produced and distributed by the Survey Research Center, Institute for Social Research, University of Michigan, Ann Arbor, MI (2026).
+\bibitem[Olivetti(2000)]{Olivetti2000} Olivetti, C., 2000. Changes in women's labor force participation: The effect of changing returns to experience. Econometric Society World Congress 2000 Contributed Papers 1572.
+\bibitem[Olivetti(2006)]{Olivetti2006} Olivetti, C., 2006. Changes in women's hours of market work: The role of returns to experience. Review of Economic Dynamics 9, 557--587.
+\bibitem[Olivetti(June 2006)]{Olivetti2006wp} Olivetti, C., June 2006. Changes in women's hours of market work: The role of returns to experience. Boston University Department of Economics, Macroeconomics Working Paper WP2005-008 (revised June 2006).
+\end{thebibliography}
+
+\end{document}
