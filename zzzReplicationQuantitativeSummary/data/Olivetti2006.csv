@@ -1,0 +1,15 @@
+table,item,original,replication
+Table3,Exp1-returns|20-29,14.0,0.0
+Table3,Exp1-returns|30-39,112.0,4.0
+Table3,Exp1-returns|40-49,102.6,4.2
+Table3,Exp1-returns|50-59,97.0,5.7
+Table3,Exp1-returns|20-59,72.4,3.4
+Table3,Exp2-gendergap|20-29,3.8,4.2
+Table3,Exp2-gendergap|30-39,20.6,6.6
+Table3,Exp2-gendergap|40-49,12.2,4.8
+Table3,Exp2-gendergap|50-59,12.0,5.2
+Table3,Exp2-gendergap|20-59,13.5,5.2
+Table4,model|20-29,0.764,0.696
+Table4,model|30-39,0.611,0.66
+Table4,model|40-49,0.501,0.63
+Table4,model|50-59,0.447,0.599

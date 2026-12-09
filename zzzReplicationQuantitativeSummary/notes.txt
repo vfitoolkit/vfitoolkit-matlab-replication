@@ -19,3 +19,4 @@ CastanedaDiazGimenezRiosRull2003: parameter tables (Tables 3-4) excluded; statio
 ConesaKitaoKrueger2009: benchmark row of Table 6 (normalised to 1) excluded; optimal tax parameters added; replication's own optimum is compared (not the 'at CKK's taxes' column).
 Hansen1985: US data columns, simulation standard errors and corr(output,output)=1 excluded.
 DiazGimenezPrescottAlvarezFitzgerald1992: replication notes that the paper mis-describes the steady-state welfare measure, which likely explains the large Table 8 gaps.
+Olivetti2006: only the model results of Tables 3 and 4 (main results: reading 2 of the human capital law of motion, at the paper's printed parameters). Data row of Table 3 and data column of Table 4 excluded. The PSID tables (1, A.1, A.2) are data work, not model results, and are not counted.

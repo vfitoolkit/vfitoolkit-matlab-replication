@@ -53,6 +53,7 @@ All numbers are percentages.
 | [Kitao2008](../Kitao2008) | 258 | 5.5 | 0.0 | 1.6 | 4.4 | 100.0 | 89% | 95%  | |
 | [KulishKentSmith2010](../KulishKentSmith2010) | 85 | 54.7 | 43.1 | 55.2 | 68.8 | 84.0 | 1% | 7% | Replicated tables do not vary with n. |
 | LaunWallenius2015 | – | – | – | – | – | – | – | – | No comparable results tables (results are figures). |
+| [Olivetti2006](../Olivetti2006) | 14 | 58.3 | 27.8 | 61.1 | 95.0 | 100.0 | 14% | 29% | Model tables only; PSID/Census data tables not counted. |
 | [RestucciaRogerson2008](../RestucciaRogerson2008) | 201 | 5.1 | 0.0 | 0.0 | 2.5 | 94.7 | 86% | 95%  | |
 | [RestucciaUrrutia2004](../RestucciaUrrutia2004) | 200 | 58.9 | 7.6 | 34.7 | 79.7 | 1,315 | 31% | 44% | Original Table 7 is a poor scan. |
 | [StoreslettenTelmerYaron2004](../StoreslettenTelmerYaron2004) | 6 | 2.5 | 1.7 | 2.1 | 2.6 | 5.4 | 100% | 100% | No tables in paper; 6 headline numbers from the text. |
@@ -398,6 +399,17 @@ Notes: E[phi] excluded (different scale); beta compared although K2012 calibrate
 | Table7 | 20 | 68.6 | 76.8 | 84.0 |
 
 Notes: replication steady-state tables do not vary with n, and labour-share values are far below original — replication appears not to have converged/implemented these tables.
+
+### Olivetti2006
+
+14 entries compared; 0 entries where the original is exactly zero were dropped.
+
+| Table | N | Median | Upper quartile | Max |
+|---|--:|--:|--:|--:|
+| Table3 | 10 | 81.0 | 95.8 | 100.0 |
+| Table4 | 4 | 17.3 | 27.8 | 34.0 |
+
+Notes: only the model results of Tables 3 and 4 (main results: reading 2 of the human capital law of motion, at the paper's printed parameters). Data row of Table 3 and data column of Table 4 excluded. The PSID tables (1, A.1, A.2) are data work, not model results, and are not counted.
 
 ### RestucciaRogerson2008
 
